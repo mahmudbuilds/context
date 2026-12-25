@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 export type CheckoutTier = "founder_79" | "agency_249" | "unlimited_499";
 
 const PLANS: Array<{
   tier: CheckoutTier;
-  index: string;
   name: string;
   price: string;
   cadence: string;
@@ -17,52 +16,49 @@ const PLANS: Array<{
 }> = [
   {
     tier: "founder_79",
-    index: "01",
     name: "Founder Fix Kit",
     price: "$79",
-    cadence: "ONE-TIME",
+    cadence: "one-time",
     description:
-      "For Shopify merchants and SaaS founders who want the exact copy-paste technical fixes without a $300/mo GEO subscription.",
+      "For store owners and SaaS founders who want the exact code fixes and three verification re-scans.",
     features: [
-      "Full AI-crawler X-Ray teardown & diff export",
-      "Copy-paste Shopify Dawn 'Sold out' Liquid fix",
-      "AI-safe robots.txt + auto-generated /llms.txt",
+      "Full crawler diff and diagnostic report",
+      "Shopify Dawn 'Sold out' Liquid fix",
+      "AI-safe robots.txt and generated /llms.txt",
       "Product / Offer / SoftwareApplication JSON-LD",
-      "3 domain re-scans to verify after deploying",
+      "3 domain re-scans after you deploy",
     ],
   },
   {
     tier: "agency_249",
-    index: "02",
     name: "Agency 25-Pack",
     price: "$249",
-    cadence: "ONE-TIME",
-    badge: "MOST POPULAR",
+    cadence: "one-time",
+    badge: "Recommended",
     featured: true,
     description:
-      "Built for Shopify & SEO agencies closing $2,500–$5,000 AI-readiness retainers using undeniable before/after proof.",
+      "For Shopify and SEO agencies pitching technical AI-readiness retainers with branded client reports.",
     features: [
-      "25 white-label client teardown PDF reports",
-      "Custom agency logo, accent color & CTA footer",
-      "Smoking-Gun cold outreach email per prospect",
-      "Full .zip Fix Kit bundle for every audited client",
-      "BYO Context.dev API key mode for $0 COGS scaling",
+      "25 white-label client teardown PDFs",
+      "Custom agency name, accent color, and CTA",
+      "Personalized outreach email per prospect",
+      "5-file .zip fix kit for every audited site",
+      "BYO Context.dev API key mode ($0 COGS)",
     ],
   },
   {
     tier: "unlimited_499",
-    index: "03",
     name: "Q1 Unlimited Pass",
     price: "$499",
-    cadence: "Q1 PASS",
+    cadence: "one-time Q1 pass",
     description:
-      "For outbound GEO agencies and Shopify Plus partners running daily batch prospecting across hundreds of domains.",
+      "For outbound GEO agencies and Shopify Plus teams auditing prospect lists every day.",
     features: [
-      "Unlimited white-label client PDFs & .zip Fix Kits",
-      "Multi-domain Batch Prospecting Console",
-      "Deep Context.dev live AI pricing mismatch checks",
-      "Priority template updates as AI bots change rules",
-      "Zero monthly recurring lock-in",
+      "Unlimited white-label PDFs and .zip bundles",
+      "Batch prospect scanner (10 URLs per run)",
+      "Deep Context.dev live AI pricing checks",
+      "Updated templates as crawler rules shift",
+      "No monthly recurring subscription",
     ],
   },
 ];
@@ -77,15 +73,12 @@ export function PricingSection({
   return (
     <section id="pricing" className="scroll-mt-20 py-10">
       <div className="max-w-2xl">
-        <div className="font-code text-[11px] uppercase tracking-[0.16em] text-[#FF6600]">
-          ONE-TIME FIX PASSES · ZERO SUBSCRIPTION BLOAT
-        </div>
-        <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.02em] text-white sm:text-4xl">
-          Pay once for the exact code fixes. Not $300/mo for vanity dashboards.
+        <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-white sm:text-[42px]">
+          One-time fix passes. No recurring subscription.
         </h2>
-        <p className="mt-2.5 text-sm leading-relaxed text-white/64">
-          Every pass unlocks deterministic Liquid/HTML patches, white-label client proof, and live
-          re-verification after you deploy.
+        <p className="mt-2.5 text-[15px] leading-relaxed text-white/64">
+          Every pass unlocks copy-paste patches, white-label client exports, and post-deploy
+          verification.
         </p>
       </div>
 
@@ -97,38 +90,33 @@ export function PricingSection({
               key={plan.tier}
               className={`flex flex-col justify-between rounded-lg border p-6 transition-colors ${
                 plan.featured
-                  ? "border-[#FF6600] bg-[#1E1B19] shadow-[0_0_40px_rgba(255,102,0,0.08)]"
-                  : "border-[#443F3D]/80 bg-[#1E1B19] hover:border-[#6A6360]"
+                  ? "border-[#FF6600] bg-[#1F1C1A]"
+                  : "border-white/[0.12] bg-[#1D1B19] hover:border-white/[0.22]"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-code text-xs text-[#FF6600]">{plan.index}</span>
-                    <h3 className="text-base font-medium text-white">{plan.name}</h3>
-                  </div>
+                  <h3 className="font-display text-lg font-medium text-white">{plan.name}</h3>
                   {plan.badge && (
-                    <span className="rounded bg-[#FF6600] px-2 py-0.5 font-code text-[10px] font-semibold uppercase tracking-wider text-[#111010]">
+                    <span className="rounded bg-[#FF6600] px-2 py-0.5 text-xs font-semibold text-[#111010]">
                       {plan.badge}
                     </span>
                   )}
                 </div>
 
                 <div className="mt-5 flex items-baseline gap-2">
-                  <span className="tabular-nums text-4xl font-normal tracking-tight text-white">
+                  <span className="font-display tabular-nums text-5xl font-medium tracking-[-0.03em] text-white">
                     {plan.price}
                   </span>
-                  <span className="font-code text-[11px] uppercase tracking-wider text-white/48">
-                    / {plan.cadence}
-                  </span>
+                  <span className="text-xs text-white/52">{plan.cadence}</span>
                 </div>
 
-                <p className="mt-3 text-xs leading-relaxed text-white/64">{plan.description}</p>
+                <p className="mt-3 text-[13px] leading-relaxed text-white/64">{plan.description}</p>
 
                 <ul className="mt-5 space-y-2.5 border-t border-white/[0.08] pt-5">
                   {plan.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2 text-xs text-white/85">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#66F646]" />
+                    <li key={feat} className="flex items-start gap-2 text-[13px] text-white/85">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#34B37E]" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -139,14 +127,13 @@ export function PricingSection({
                 type="button"
                 onClick={() => onSelectTier(plan.tier)}
                 disabled={loadingTier !== null}
-                className={`mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-4 py-2.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+                className={`mt-6 inline-flex w-full cursor-pointer items-center justify-center rounded-md px-4 py-2.5 text-[14px] font-medium transition-colors disabled:opacity-60 ${
                   plan.featured
-                    ? "bg-[#FF6600] text-[#111010] hover:bg-[#FF7B24]"
+                    ? "bg-[#FF6600] font-semibold text-[#111010] hover:bg-[#FF791F]"
                     : "bg-[#EAEAE6] text-[#111010] hover:bg-white"
                 }`}
               >
-                {isLoading ? "Preparing Stripe Checkout..." : `Get ${plan.name}`}
-                <ArrowRight className="h-3.5 w-3.5" />
+                {isLoading ? "Preparing checkout..." : `Buy ${plan.name}`}
               </button>
             </div>
           );

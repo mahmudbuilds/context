@@ -21,16 +21,15 @@ type TabId = "liquid" | "robots" | "llms" | "jsonld" | "email";
 
 const TABS: Array<{
   id: TabId;
-  index: string;
   label: string;
   filename: string;
   icon: typeof Code;
 }> = [
-  { id: "liquid", index: "01", label: "Shopify Liquid", filename: "snippets/price.liquid", icon: FileCode2 },
-  { id: "robots", index: "02", label: "robots.txt", filename: "robots.txt", icon: Shield },
-  { id: "llms", index: "03", label: "/llms.txt", filename: "llms.txt", icon: Code },
-  { id: "jsonld", index: "04", label: "JSON-LD Schema", filename: "schema-jsonld.html", icon: Sparkles },
-  { id: "email", index: "05", label: "Smoking-Gun Email", filename: "smoking-gun-outreach.txt", icon: Mail },
+  { id: "liquid", label: "Shopify Liquid", filename: "snippets/price.liquid", icon: FileCode2 },
+  { id: "robots", label: "robots.txt", filename: "robots.txt", icon: Shield },
+  { id: "llms", label: "/llms.txt", filename: "llms.txt", icon: Code },
+  { id: "jsonld", label: "JSON-LD schema", filename: "schema-jsonld.html", icon: Sparkles },
+  { id: "email", label: "Outreach email", filename: "smoking-gun-outreach.txt", icon: Mail },
 ];
 
 export function PatchKitPanel({
@@ -121,29 +120,28 @@ export function PatchKitPanel({
   return (
     <section
       id="patches"
-      className="scroll-mt-20 overflow-hidden rounded-lg border border-[#443F3D] bg-[#1E1B19]"
+      className="scroll-mt-20 overflow-hidden rounded-lg border border-white/[0.12] bg-[#1D1B19]"
     >
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] bg-[#191716] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] bg-[#181615] px-5 py-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h3 className="text-lg font-normal tracking-tight text-white">
-              Auto-Generated Fix Kit &amp; Patch Bundle
+            <h3 className="font-display text-lg font-medium tracking-[-0.015em] text-white">
+              Generated fix kit
             </h3>
             {isUnlocked ? (
-              <span className="inline-flex items-center gap-1 rounded border border-[#66F646]/35 bg-[#66F646]/12 px-2 py-0.5 font-code text-[10px] font-semibold uppercase tracking-wider text-[#66F646]">
+              <span className="inline-flex items-center gap-1 rounded border border-[#34B37E]/35 bg-[#34B37E]/12 px-2 py-0.5 text-xs font-medium text-[#5CD19F]">
                 <Unlock className="h-3 w-3" />
-                UNLOCKED
+                Unlocked
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded border border-[#FF6600]/40 bg-[#FF6600]/12 px-2 py-0.5 font-code text-[10px] font-semibold uppercase tracking-wider text-[#FF8B3D]">
+              <span className="inline-flex items-center gap-1 rounded border border-[#FF6600]/38 bg-[#FF6600]/12 px-2 py-0.5 text-xs font-medium text-[#FF8B3D]">
                 <Lock className="h-3 w-3" />
-                PREVIEW MODE
+                Preview
               </span>
             )}
           </div>
-          <p className="mt-1 font-code text-xs text-white/50">
-            Tailored drop-in patches for <span className="text-white">{report.domain}</span>
+          <p className="mt-0.5 text-xs text-white/54">
+            Tailored files for <span className="font-code text-white/85">{report.domain}</span>
           </p>
         </div>
 
@@ -153,17 +151,17 @@ export function PatchKitPanel({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 text-xs font-medium text-white transition-colors hover:border-white/30"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#25221F] px-3 py-2 text-[13px] font-medium text-white transition-colors hover:border-white/30"
               >
                 {copiedTab === activeTab ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#66F646]" />
+                    <Check className="h-3.5 w-3.5 text-[#5CD19F]" />
                     Copied
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Copy File
+                    Copy file
                   </>
                 )}
               </button>
@@ -171,10 +169,10 @@ export function PatchKitPanel({
                 type="button"
                 onClick={handleDownloadZip}
                 disabled={downloadingZip}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#EAEAE6] px-3.5 py-2 text-xs font-medium text-[#111010] transition-colors hover:bg-white disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#EAEAE6] px-3.5 py-2 text-[13px] font-medium text-[#111010] transition-colors hover:bg-white disabled:opacity-60"
               >
                 <Download className="h-3.5 w-3.5" />
-                {downloadingZip ? "Packaging .zip..." : "Download Full .zip Bundle"}
+                {downloadingZip ? "Packaging .zip..." : "Download .zip bundle"}
               </button>
             </>
           ) : (
@@ -182,17 +180,17 @@ export function PatchKitPanel({
               type="button"
               onClick={onUnlockClick}
               disabled={checkoutLoading}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#FF6600] px-4 py-2 text-xs font-medium text-[#111010] transition-colors hover:bg-[#FF7A22] disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#FF6600] px-4 py-2 text-[13px] font-semibold text-[#111010] transition-colors hover:bg-[#FF791F] disabled:opacity-60"
             >
               <Lock className="h-3.5 w-3.5" />
-              {checkoutLoading ? "Opening Checkout..." : "Unlock Full Fix Kit — $79"}
+              {checkoutLoading ? "Opening checkout..." : "Unlock fix kit ($79)"}
             </button>
           )}
         </div>
       </div>
 
-      {/* Tabs with Framer Motion active indicator */}
-      <div className="flex overflow-x-auto border-b border-white/[0.08] bg-[#161514] px-3">
+      {/* File Tabs */}
+      <div className="flex overflow-x-auto border-b border-white/[0.08] bg-[#151413] px-3">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -201,12 +199,11 @@ export function PatchKitPanel({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`relative flex shrink-0 cursor-pointer items-center gap-1.5 px-3.5 py-3 font-code text-xs transition-colors ${
-                active ? "text-white" : "text-white/50 hover:text-white/85"
+              className={`relative flex shrink-0 cursor-pointer items-center gap-1.5 px-3.5 py-3 text-[13px] font-medium transition-colors ${
+                active ? "text-white" : "text-white/54 hover:text-white/85"
               }`}
             >
-              <span className={active ? "text-[#FF6600]" : "text-white/30"}>{tab.index}</span>
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className={`h-3.5 w-3.5 ${active ? "text-[#FF6600]" : "text-white/42"}`} />
               {tab.label}
               {active && (
                 <motion.span
@@ -220,33 +217,27 @@ export function PatchKitPanel({
         })}
       </div>
 
-      {/* Tactile AgentMail #272320 Code Viewport */}
-      <div className="relative bg-[#272320] shadow-[inset_1px_1px_0_rgba(255,255,255,0.08)]">
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2 font-code text-[11px] text-white/48">
-          <span>
-            <span className="text-[#FF6600]">$</span>{" "}
-            {TABS.find((t) => t.id === activeTab)?.filename}
-          </span>
-          <span>
-            {isUnlocked ? "READY TO DEPLOY" : "FIRST 8 LINES · UNLOCK FOR FULL EXPORT"}
-          </span>
+      {/* Code Viewport */}
+      <div className="relative bg-[#25221F]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2 font-code text-xs text-white/50">
+          <span>{TABS.find((t) => t.id === activeTab)?.filename}</span>
+          <span>{isUnlocked ? "Ready to deploy" : "First 8 lines shown"}</span>
         </div>
 
-        <pre className="code-scroll max-h-96 overflow-auto p-5 font-code text-[13px] leading-relaxed text-white/92">
+        <pre className="code-scroll max-h-96 overflow-auto p-5 font-code text-[13px] leading-relaxed text-white/90">
           {isUnlocked ? activeContent : previewLines}
         </pre>
 
         {!isUnlocked && (
-          <div className="border-t border-white/[0.08] bg-gradient-to-t from-[#191716] via-[#1E1B19]/96 to-[#272320]/85 px-5 py-6">
-            <div className="mx-auto flex max-w-3xl flex-col items-center justify-between gap-4 rounded-lg border border-[#443F3D] bg-[#1E1B19] p-5 text-center sm:flex-row sm:text-left">
+          <div className="border-t border-white/[0.08] bg-[#1A1816] px-5 py-6">
+            <div className="mx-auto flex max-w-3xl flex-col items-center justify-between gap-4 rounded-lg border border-white/[0.12] bg-[#1D1B19] p-5 text-center sm:flex-row sm:text-left">
               <div>
-                <h4 className="text-sm font-medium text-white">
-                  Unlock all 5 generated files + .zip bundle for {report.domain}
+                <h4 className="font-display text-base font-medium text-white">
+                  Unlock all five files for {report.domain}
                 </h4>
-                <p className="mt-1 text-xs leading-relaxed text-white/60">
-                  Includes Shopify Dawn Liquid fix, AI-safe robots.txt, tailored /llms.txt,
-                  Product/Offer JSON-LD, and the Smoking-Gun cold email. One-time pass, zero
-                  subscription.
+                <p className="mt-1 text-xs leading-relaxed text-white/62">
+                  Includes the Shopify Dawn Liquid fix, robots.txt policy, /llms.txt manifest,
+                  JSON-LD block, and outreach email. One-time $79 payment with 3 re-scans.
                 </p>
               </div>
               <div className="flex shrink-0 flex-col gap-2 sm:items-end">
@@ -254,16 +245,16 @@ export function PatchKitPanel({
                   type="button"
                   onClick={onUnlockClick}
                   disabled={checkoutLoading}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#EAEAE6] px-4 py-2.5 text-xs font-medium text-[#111010] transition-colors hover:bg-white disabled:opacity-60"
+                  className="inline-flex cursor-pointer items-center justify-center rounded-md bg-[#EAEAE6] px-4 py-2.5 text-[13px] font-medium text-[#111010] transition-colors hover:bg-white disabled:opacity-60"
                 >
-                  {checkoutLoading ? "Starting Stripe..." : "Unlock Fix Kit ($79)"}
+                  {checkoutLoading ? "Starting Stripe..." : "Unlock fix kit ($79)"}
                 </button>
                 <button
                   type="button"
                   onClick={onDemoUnlock}
-                  className="cursor-pointer font-code text-[11px] text-[#FF8B3D] underline-offset-2 hover:underline"
+                  className="cursor-pointer text-xs text-[#FF8B3D] underline-offset-2 hover:underline"
                 >
-                  Preview full patch bundle (Demo Unlock)
+                  Preview full patch bundle (demo unlock)
                 </button>
               </div>
             </div>

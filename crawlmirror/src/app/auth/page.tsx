@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, KeyRound, Loader2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { authClient } from "@/lib/auth-client";
 
@@ -47,7 +47,7 @@ export default function AuthPage() {
       setError(
         err instanceof Error
           ? err.message
-          : "Authentication failed. Verify Convex + Better Auth environment variables."
+          : "Authentication failed. Check your Convex and Better Auth environment variables."
       );
     } finally {
       setLoading(false);
@@ -72,34 +72,28 @@ export default function AuthPage() {
 
   return (
     <DashboardShell
-      pageTitle="Account & Cloud Sync"
-      pageSubtitle="Better Auth + Convex authentication for synced scan history & agency branding"
+      pageTitle="Sign in & sync"
+      pageSubtitle="Better Auth + Convex authentication for synced scan history and branding"
     >
       <div className="mx-auto max-w-md pt-4">
-        <div className="rounded-lg border border-[#443F3D] bg-[#1E1B19] p-6 sm:p-8">
-          <div className="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-[#FF6600]">
-            <ShieldCheck className="h-4 w-4" />
-            BETTER AUTH + CONVEX
-          </div>
-
-          <h2 className="mt-2.5 text-2xl font-normal tracking-tight text-white">
-            {mode === "signin" ? "Sign in to CrawlMirror" : "Create your workspace"}
+        <div className="rounded-lg border border-white/[0.12] bg-[#1D1B19] p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white">
+            {mode === "signin" ? "Sign in to CrawlMirror" : "Create a workspace"}
           </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-white/60">
-            Save client audits, sync unlocked Fix Kits across devices, and persist your white-label
+          <p className="mt-1.5 text-sm leading-relaxed text-white/62">
+            Save client audits, sync unlocked fix kits across devices, and store your white-label
             agency profile in Convex.
           </p>
 
           {!IS_CONVEX_CONNECTED && (
-            <div className="mt-4 rounded-md border border-[#FFB020]/30 bg-[#282115] p-3 text-xs text-[#FFD380]">
-              <strong>Local Preview Mode:</strong>{" "}
-              <code className="font-code">NEXT_PUBLIC_CONVEX_URL</code> is not configured yet. Run{" "}
-              <code className="font-code">npx convex dev</code> to activate cloud authentication.
+            <div className="mt-4 rounded-md border border-[#E09F3E]/30 bg-[#262015] p-3 text-xs leading-relaxed text-[#F0C882]">
+              <strong>Local preview mode:</strong>{" "}
+              <code className="font-code">NEXT_PUBLIC_CONVEX_URL</code> is not set yet. Run{" "}
+              <code className="font-code">npx convex dev</code> to enable cloud sign-in.
             </div>
           )}
 
-          {/* Mode Toggle */}
-          <div className="mt-5 grid grid-cols-2 rounded-md border border-white/[0.08] bg-[#161514] p-1 font-code text-xs">
+          <div className="mt-5 grid grid-cols-2 rounded-md border border-white/[0.08] bg-[#151413] p-1 text-xs font-medium">
             <button
               type="button"
               onClick={() => {
@@ -108,11 +102,11 @@ export default function AuthPage() {
               }}
               className={`cursor-pointer rounded py-1.5 transition-colors ${
                 mode === "signin"
-                  ? "bg-[#272320] text-white"
-                  : "text-white/50 hover:text-white"
+                  ? "bg-[#25221F] text-white"
+                  : "text-white/52 hover:text-white"
               }`}
             >
-              Sign In
+              Sign in
             </button>
             <button
               type="button"
@@ -122,48 +116,42 @@ export default function AuthPage() {
               }}
               className={`cursor-pointer rounded py-1.5 transition-colors ${
                 mode === "signup"
-                  ? "bg-[#272320] text-white"
-                  : "text-white/50 hover:text-white"
+                  ? "bg-[#25221F] text-white"
+                  : "text-white/52 hover:text-white"
               }`}
             >
-              Create Account
+              Create account
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
             {mode === "signup" && (
               <div>
-                <label className="block font-code text-[10px] uppercase tracking-[0.14em] text-white/50">
-                  Full Name
-                </label>
+                <label className="block text-xs font-medium text-white/68">Full name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Morgan"
-                  className="mt-1.5 w-full rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-[#25221F] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
                 />
               </div>
             )}
 
             <div>
-              <label className="block font-code text-[10px] uppercase tracking-[0.14em] text-white/50">
-                Work Email
-              </label>
+              <label className="block text-xs font-medium text-white/68">Work email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@agency.com"
-                className="mt-1.5 w-full rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-[#25221F] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block font-code text-[10px] uppercase tracking-[0.14em] text-white/50">
-                Password
-              </label>
+              <label className="block text-xs font-medium text-white/68">Password</label>
               <input
                 type="password"
                 required
@@ -171,19 +159,19 @@ export default function AuthPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="mt-1.5 w-full rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-[#25221F] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
               />
             </div>
 
             {error && (
-              <div className="rounded-md border border-[#FF6600]/40 bg-[#2A1910] px-3 py-2 text-xs text-[#FF9955]">
+              <div className="rounded-md border border-[#FF6600]/40 bg-[#271810] px-3 py-2 text-xs text-[#FFA05C]">
                 {error}
               </div>
             )}
 
             {success && (
-              <div className="flex items-center gap-2 rounded-md border border-[#66F646]/35 bg-[#1B2618] px-3 py-2 text-xs text-[#9DFB8A]">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#66F646]" />
+              <div className="flex items-center gap-2 rounded-md border border-[#34B37E]/35 bg-[#18241E] px-3 py-2 text-xs text-[#7FE0B5]">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34B37E]" />
                 {success}
               </div>
             )}
@@ -191,33 +179,31 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#FF6600] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#111010] transition-colors hover:bg-[#FF7B24] disabled:opacity-60"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#FF6600] px-4 py-2.5 text-[14px] font-semibold text-[#111010] transition-colors hover:bg-[#FF791F] disabled:opacity-60"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <KeyRound className="h-4 w-4" />
               )}
-              {mode === "signin" ? "Sign In with Email" : "Create Workspace"}
+              {mode === "signin" ? "Sign in with email" : "Create workspace"}
             </button>
           </form>
 
           <div className="mt-5 border-t border-white/[0.08] pt-5">
-            <div className="text-center font-code text-[10px] uppercase tracking-wider text-white/45">
-              Or continue with OAuth
-            </div>
+            <div className="text-center text-xs text-white/48">Or continue with OAuth</div>
             <div className="mt-3 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => void handleOAuth("github")}
-                className="cursor-pointer rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 text-xs font-medium text-white transition-colors hover:border-white/35"
+                className="cursor-pointer rounded-md border border-white/[0.14] bg-[#25221F] px-3 py-2 text-[13px] font-medium text-white transition-colors hover:border-white/30"
               >
                 GitHub
               </button>
               <button
                 type="button"
                 onClick={() => void handleOAuth("google")}
-                className="cursor-pointer rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 text-xs font-medium text-white transition-colors hover:border-white/35"
+                className="cursor-pointer rounded-md border border-white/[0.14] bg-[#25221F] px-3 py-2 text-[13px] font-medium text-white transition-colors hover:border-white/30"
               >
                 Google
               </button>

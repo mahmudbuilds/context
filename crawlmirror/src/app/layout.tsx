@@ -1,31 +1,34 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { getServerAuthToken } from "@/lib/auth-server";
 import "./globals.css";
 
-const geist = Geist({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-geist",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
-const inter = Inter({
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "CrawlMirror — AI-Crawler Blindness & Shopify 'Sold Out' Leak X-Ray",
   description:
-    "See what ChatGPT Search, Perplexity, and Claude Search actually read when they skip your JavaScript — with deterministic Liquid, robots.txt, /llms.txt & JSON-LD fix kits.",
+    "Compare what browsers render against what non-JS AI search crawlers actually read, detect Shopify Dawn hidden 'Sold out' HTML leaks, and export copy-paste fixes.",
 };
 
 export default async function RootLayout({
@@ -38,9 +41,9 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${inter.variable} ${geistMono.variable} dark`}
+      className={`${bricolage.variable} ${instrumentSans.variable} ${ibmPlexMono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#111010] text-white antialiased selection:bg-[#FF6600]/30 selection:text-white">
+      <body className="min-h-screen bg-[#111010] text-white antialiased selection:bg-[#FF6600]/28 selection:text-white">
         <ConvexClientProvider initialToken={initialToken}>
           {children}
         </ConvexClientProvider>

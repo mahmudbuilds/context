@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  ArrowRight,
   Building2,
   CheckCircle2,
   Key,
@@ -89,7 +88,7 @@ export function DashboardWorkspace() {
     async (targetUrl: string, overrideKey?: string) => {
       const trimmed = targetUrl.trim();
       if (!trimmed) {
-        setScanError("Enter any public website or Shopify product URL to run a live X-Ray.");
+        setScanError("Enter a public website or Shopify product URL to run a live audit.");
         return;
       }
 
@@ -195,8 +194,8 @@ export function DashboardWorkspace() {
         persistUnlocked(slug);
         setStatusBanner(
           params.get("demoUnlock") === "1"
-            ? "Local Demo Unlock enabled — full Fix Kit & .zip export ready."
-            : "Payment verified! Your full Fix Kit and .zip export are unlocked."
+            ? "Demo unlock active — copy any file or export the full .zip bundle."
+            : "Payment confirmed. Your full fix kit and .zip export are unlocked."
         );
       }
 
@@ -259,7 +258,7 @@ export function DashboardWorkspace() {
       if (parsed?.demoMode) {
         persistUnlocked(activeReport.shareSlug);
         setStatusBanner(
-          "Local Demo Mode: Stripe keys are not set in .env.local yet, so we unlocked this Fix Kit for preview. Add STRIPE_SECRET_KEY to accept live payments."
+          "Local preview: Stripe keys are not set in .env.local yet, so this fix kit was unlocked for testing."
         );
       }
     } catch (err) {
@@ -283,30 +282,30 @@ export function DashboardWorkspace() {
         setIsSampleView(false);
         setUrlInput(scan.targetUrl);
       }}
-      pageTitle="X-Ray Observatory"
-      pageSubtitle="Dual-pass JS-rendered vs. raw OAI-SearchBot telemetry & Fix Kit generator"
+      pageTitle="Crawler X-Ray"
+      pageSubtitle="Compare JS-rendered browser copy against raw OAI-SearchBot HTML"
       headerRight={
         <>
           <button
             type="button"
             onClick={() => setShowWhiteLabelModal(true)}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-md border border-[#443F3D] bg-[#1E1B19] px-3 py-1.5 font-code text-[11px] uppercase tracking-wider text-white/85 transition-colors hover:border-white/35 hover:text-white sm:inline-flex"
+            className="hidden cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#1D1B19] px-3 py-1.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/30 hover:text-white sm:inline-flex"
           >
             <Printer className="h-3.5 w-3.5 text-[#FF6600]" />
             Client PDF
           </button>
           <Link
             href="/agency"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#EAEAE6] px-3 py-1.5 text-xs font-medium text-[#111010] transition-colors hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#EAEAE6] px-3.5 py-1.5 text-[13px] font-medium text-[#111010] transition-colors hover:bg-white"
           >
             <Building2 className="h-3.5 w-3.5" />
-            Batch Studio
+            Batch studio
           </Link>
         </>
       }
     >
-      {/* Top Live Scanner Command Bar */}
-      <section className="no-print rounded-lg border border-[#443F3D] bg-[#1E1B19] p-4">
+      {/* Live Scanner Bar */}
+      <section className="no-print rounded-lg border border-white/[0.12] bg-[#1D1B19] p-4">
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <div className="relative flex flex-1 items-center">
@@ -315,34 +314,31 @@ export function DashboardWorkspace() {
                 type="text"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="Enter any Shopify product, pricing page, or public URL (e.g. context.dev)"
+                placeholder="Enter a Shopify product URL, pricing page, or domain (e.g. context.dev)"
                 aria-label="Website URL to audit"
-                className="w-full rounded-md border border-white/[0.08] bg-[#272320] py-2.5 pl-10 pr-3 font-code text-xs text-white placeholder:text-white/40 focus:border-[#FF6600] focus:outline-none"
+                className="w-full rounded-md border border-white/[0.08] bg-[#25221F] py-2.5 pl-10 pr-3 font-code text-[13px] text-white placeholder:text-white/42 focus:border-[#FF6600] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={scanning}
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#FF6600] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#111010] transition-colors hover:bg-[#FF7B24] disabled:cursor-not-allowed disabled:opacity-65"
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#FF6600] px-5 py-2.5 text-[14px] font-semibold text-[#111010] transition-colors hover:bg-[#FF791F] disabled:cursor-not-allowed disabled:opacity-65"
             >
               {scanning ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Scanning...
+                  Auditing...
                 </>
               ) : (
-                <>
-                  Run Live X-Ray
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </>
+                "Run live audit"
               )}
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 font-code text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-white/45">SAMPLES:</span>
+              <span className="text-white/48">Samples:</span>
               <button
                 type="button"
                 onClick={() => {
@@ -350,9 +346,9 @@ export function DashboardWorkspace() {
                   setIsSampleView(true);
                   setScanError(null);
                 }}
-                className="cursor-pointer rounded border border-white/[0.1] bg-[#272320] px-2.5 py-1 text-white/80 transition-colors hover:border-[#FF6600] hover:text-white"
+                className="cursor-pointer rounded border border-white/[0.1] bg-[#25221F] px-2.5 py-1 text-white/82 transition-colors hover:border-[#FF6600] hover:text-white"
               >
-                Shopify Dawn &ldquo;Sold out&rdquo;
+                Shopify Dawn leak
               </button>
               <button
                 type="button"
@@ -361,9 +357,9 @@ export function DashboardWorkspace() {
                   setIsSampleView(true);
                   setScanError(null);
                 }}
-                className="cursor-pointer rounded border border-white/[0.1] bg-[#272320] px-2.5 py-1 text-white/80 transition-colors hover:border-[#FF6600] hover:text-white"
+                className="cursor-pointer rounded border border-white/[0.1] bg-[#25221F] px-2.5 py-1 text-white/82 transition-colors hover:border-[#FF6600] hover:text-white"
               >
-                JS-Blind SaaS
+                Client-rendered SaaS
               </button>
               <button
                 type="button"
@@ -372,24 +368,24 @@ export function DashboardWorkspace() {
                   setUrlInput("https://www.context.dev");
                   void runLiveScan("https://www.context.dev");
                 }}
-                className="cursor-pointer rounded border border-[#66F646]/35 bg-[#66F646]/10 px-2.5 py-1 text-[#66F646] transition-colors hover:bg-[#66F646]/20 disabled:opacity-50"
+                className="cursor-pointer rounded border border-[#34B37E]/38 bg-[#34B37E]/12 px-2.5 py-1 text-[#5CD19F] transition-colors hover:bg-[#34B37E]/22 disabled:opacity-50"
               >
-                Live Scan: context.dev
+                Audit context.dev live
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => setShowKeyInput((v) => !v)}
-              className="inline-flex cursor-pointer items-center gap-1.5 text-white/55 hover:text-white"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-white/58 hover:text-white"
             >
               <Key className="h-3.5 w-3.5 text-[#FF6600]" />
-              {showKeyInput ? "HIDE BYO KEY" : "BYO CONTEXT.DEV KEY"}
+              {showKeyInput ? "Hide Context.dev key" : "Use own Context.dev key"}
             </button>
           </div>
 
           {showKeyInput && (
-            <div className="flex flex-col gap-3 rounded-md border border-white/[0.08] bg-[#161514] p-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-3 rounded-md border border-white/[0.08] bg-[#151413] p-3 sm:flex-row sm:items-center">
               <input
                 type="password"
                 value={byoKey}
@@ -397,32 +393,32 @@ export function DashboardWorkspace() {
                   setByoKey(e.target.value);
                   handleBrandUpdate({ ...agencyBrand, byoContextDevKey: e.target.value });
                 }}
-                placeholder="Optional: Context.dev API key (enables Brand Lookup & Live AI Pricing Verification)"
-                className="flex-1 rounded border border-[#443F3D] bg-[#272320] px-3 py-2 font-code text-xs text-white placeholder:text-white/40 focus:border-[#FF6600] focus:outline-none"
+                placeholder="Optional: Context.dev API key (enables Brand Lookup and Live AI Pricing Verification)"
+                className="flex-1 rounded border border-white/[0.12] bg-[#25221F] px-3 py-2 font-code text-xs text-white placeholder:text-white/40 focus:border-[#FF6600] focus:outline-none"
               />
-              <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 font-code text-xs text-white/80">
+              <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-xs text-white/80">
                 <input
                   type="checkbox"
                   checked={deepMode}
                   onChange={(e) => setDeepMode(e.target.checked)}
                   className="h-3.5 w-3.5 rounded accent-[#FF6600]"
                 />
-                Deep AI Pricing Check
+                Include live AI pricing check
               </label>
             </div>
           )}
         </form>
 
         {scanError && (
-          <div className="mt-3 flex items-start gap-2.5 rounded-md border border-[#FF6600]/40 bg-[#2A1910] px-3.5 py-2.5 text-xs text-[#FF9955]">
+          <div className="mt-3 flex items-start gap-2.5 rounded-md border border-[#FF6600]/40 bg-[#271810] px-3.5 py-2.5 text-xs text-[#FFA05C]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6600]" />
             <span>{scanError}</span>
           </div>
         )}
 
         {statusBanner && (
-          <div className="mt-3 flex items-start gap-2.5 rounded-md border border-[#66F646]/35 bg-[#1B2618] px-3.5 py-2.5 text-xs text-[#9DFB8A]">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#66F646]" />
+          <div className="mt-3 flex items-start gap-2.5 rounded-md border border-[#34B37E]/35 bg-[#18241E] px-3.5 py-2.5 text-xs text-[#7FE0B5]">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#34B37E]" />
             <span>{statusBanner}</span>
           </div>
         )}
@@ -431,16 +427,16 @@ export function DashboardWorkspace() {
       {/* Main Active Report */}
       <div className="mt-6 space-y-6">
         {isSampleView && (
-          <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/[0.08] bg-[#1C1B1A] px-4 py-2.5 font-code text-[11px] text-white/65">
+          <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/[0.08] bg-[#1B1A19] px-4 py-2.5 text-xs text-white/68">
             <span>
-              <span className="text-[#FF6600]">CASE STUDY:</span> Viewing verified{" "}
+              <strong className="font-medium text-[#FF8B3D]">Sample audit:</strong> Viewing{" "}
               {activeReport.platform === "shopify"
-                ? 'Shopify Dawn "Sold out" HTML leak'
-                : "client-rendered SaaS pricing"}{" "}
-              anatomy. Paste any URL above to scan live.
+                ? 'a Shopify Dawn "Sold out" HTML leak'
+                : "a client-rendered SaaS pricing page"}
+              . Paste any public URL above to run a live scan.
             </span>
-            <Link href="/agency" className="text-[#66F646] hover:underline">
-              Batch-scan 10 prospects →
+            <Link href="/agency" className="font-medium text-[#5CD19F] hover:underline">
+              Batch-scan 10 prospects
             </Link>
           </div>
         )}
@@ -457,7 +453,7 @@ export function DashboardWorkspace() {
           onDemoUnlock={() => {
             persistUnlocked(activeReport.shareSlug);
             setStatusBanner(
-              `Demo Unlock active for ${activeReport.domain}. You can now copy any patch or download the full .zip bundle.`
+              `Demo unlock active for ${activeReport.domain}. Copy any file or download the .zip bundle.`
             );
           }}
           checkoutLoading={loadingTier !== null}

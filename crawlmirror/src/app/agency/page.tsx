@@ -116,7 +116,7 @@ export default function AgencyStudioPage() {
     setBatchProgress(
       collected.length > 0
         ? `Completed ${collected.length} of ${urls.length} prospect audits.`
-        : "No domains succeeded. Verify URLs are publicly reachable."
+        : "No domains succeeded. Verify the URLs are publicly reachable."
     );
     setRunningBatch(false);
   };
@@ -129,146 +129,136 @@ export default function AgencyStudioPage() {
 
   return (
     <DashboardShell
-      pageTitle="Agency White-Label Studio"
-      pageSubtitle="Batch-scan prospects, customize white-label PDF branding, and export Smoking-Gun outreach"
+      pageTitle="White-label studio"
+      pageSubtitle="Customize client PDF branding and batch-scan up to ten prospect URLs"
       headerRight={
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#443F3D] bg-[#1E1B19] px-3 py-1.5 font-code text-[11px] uppercase tracking-wider text-white/85 transition-colors hover:border-white/35 hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#1D1B19] px-3 py-1.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/30 hover:text-white"
         >
           <ScanSearch className="h-3.5 w-3.5 text-[#FF6600]" />
-          Single X-Ray
+          Single audit
         </Link>
       }
     >
       <div className="no-print grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: White-Label Brand & BYO Key Settings */}
         <form
           onSubmit={handleSaveBrand}
-          className="space-y-4 rounded-lg border border-[#443F3D]/80 bg-[#1E1B19] p-5 lg:col-span-5"
+          className="space-y-4 rounded-lg border border-white/[0.12] bg-[#1D1B19] p-5 lg:col-span-5"
         >
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <h2 className="text-sm font-medium text-white">White-Label PDF &amp; BYO Key</h2>
-            <span className="font-code text-[10px] uppercase tracking-wider text-[#FF6600]">
-              01 · BRAND
-            </span>
+          <div className="border-b border-white/[0.08] pb-3">
+            <h2 className="font-display text-base font-medium text-white">
+              Client report branding
+            </h2>
+            <p className="mt-0.5 text-xs text-white/52">
+              Applied to every white-label PDF you print or export.
+            </p>
           </div>
 
           <div>
-            <label className="block font-code text-[10px] uppercase tracking-[0.14em] text-white/50">
-              Agency Name
-            </label>
+            <label className="block text-xs font-medium text-white/68">Agency name</label>
             <input
               type="text"
               value={brand.agencyName}
               onChange={(e) => updateBrand({ ...brand, agencyName: e.target.value })}
-              className="mt-1.5 w-full rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 text-xs text-white focus:border-[#FF6600] focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-[#25221F] px-3 py-2 text-sm text-white focus:border-[#FF6600] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-code text-[10px] uppercase tracking-[0.14em] text-white/50">
-              Brand Accent Color
-            </label>
+            <label className="block text-xs font-medium text-white/68">Accent color</label>
             <div className="mt-1.5 flex items-center gap-2">
               <input
                 type="color"
                 value={brand.agencyAccentColor}
                 onChange={(e) => updateBrand({ ...brand, agencyAccentColor: e.target.value })}
-                className="h-9 w-11 cursor-pointer rounded border border-[#443F3D] bg-[#272320] p-0.5"
+                className="h-9 w-11 cursor-pointer rounded border border-white/[0.12] bg-[#25221F] p-0.5"
               />
               <input
                 type="text"
                 value={brand.agencyAccentColor}
                 onChange={(e) => updateBrand({ ...brand, agencyAccentColor: e.target.value })}
-                className="w-full rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 font-code text-xs text-white"
+                className="w-full rounded-md border border-white/[0.12] bg-[#25221F] px-3 py-2 font-code text-xs text-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-code text-[10px] uppercase tracking-[0.14em] text-white/50">
-              PDF Footer Call-To-Action
-            </label>
+            <label className="block text-xs font-medium text-white/68">PDF footer call-to-action</label>
             <textarea
               rows={3}
               value={brand.agencyFooterCta}
               onChange={(e) => updateBrand({ ...brand, agencyFooterCta: e.target.value })}
-              className="mt-1.5 w-full rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 text-xs text-white focus:border-[#FF6600] focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-[#25221F] px-3 py-2 text-xs leading-relaxed text-white focus:border-[#FF6600] focus:outline-none"
             />
           </div>
 
           <div className="border-t border-white/[0.08] pt-4">
-            <label className="flex items-center gap-1.5 font-code text-[10px] uppercase tracking-[0.14em] text-white/55">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-white/68">
               <Key className="h-3.5 w-3.5 text-[#FF6600]" />
-              BYO Context.dev API Key ($0 COGS)
+              BYO Context.dev API key ($0 COGS)
             </label>
             <input
               type="password"
               value={brand.byoContextDevKey ?? ""}
               onChange={(e) => updateBrand({ ...brand, byoContextDevKey: e.target.value })}
               placeholder="ctx_live_..."
-              className="mt-1.5 w-full rounded-md border border-[#443F3D] bg-[#272320] px-3 py-2 font-code text-xs text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-[#25221F] px-3 py-2 font-code text-xs text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#EAEAE6] px-4 py-2.5 text-xs font-medium text-[#111010] transition-colors hover:bg-white"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#EAEAE6] px-4 py-2.5 text-[14px] font-medium text-[#111010] transition-colors hover:bg-white"
           >
             {savedNotice ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#0D6E66]" />
-                Saved White-Label Settings
+                <Check className="h-4 w-4 text-[#0D6E66]" />
+                Settings saved
               </>
             ) : (
-              "Save White-Label Settings"
+              "Save brand settings"
             )}
           </button>
         </form>
 
-        {/* Right: Batch Prospect Scanner */}
-        <div className="flex flex-col justify-between rounded-lg border border-[#443F3D]/80 bg-[#1E1B19] p-5 lg:col-span-7">
+        <div className="flex flex-col justify-between rounded-lg border border-white/[0.12] bg-[#1D1B19] p-5 lg:col-span-7">
           <div>
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-              <h2 className="text-sm font-medium text-white">
-                Batch Prospect Scanner (Up to 10 URLs)
+            <div className="border-b border-white/[0.08] pb-3">
+              <h2 className="font-display text-base font-medium text-white">
+                Batch prospect scanner
               </h2>
-              <span className="font-code text-[10px] uppercase tracking-wider text-[#66F646]">
-                02 · PROSPECT QUEUE
-              </span>
+              <p className="mt-0.5 text-xs text-white/54">
+                Paste up to 10 Shopify product URLs or domains, one per line.
+              </p>
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-white/60">
-              Paste one Shopify product URL or prospect domain per line. CrawlMirror audits each
-              live and generates a bespoke Smoking-Gun cold email + white-label PDF teardown.
-            </p>
 
             <textarea
-              rows={8}
+              rows={9}
               value={batchInput}
               onChange={(e) => setBatchInput(e.target.value)}
               placeholder={"https://brand-one.com\nhttps://brand-two.com/products/hero-sku"}
-              className="mt-3 w-full rounded-md border border-[#443F3D] bg-[#272320] p-3.5 font-code text-xs leading-relaxed text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
+              className="mt-3.5 w-full rounded-md border border-white/[0.12] bg-[#25221F] p-3.5 font-code text-xs leading-relaxed text-white placeholder:text-white/35 focus:border-[#FF6600] focus:outline-none"
             />
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <span className="font-code text-[11px] text-white/55">{batchProgress}</span>
+            <span className="text-xs text-white/55">{batchProgress}</span>
             <button
               type="button"
               onClick={() => void runBatchScan()}
               disabled={runningBatch}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#FF6600] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#111010] transition-colors hover:bg-[#FF7B24] disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#FF6600] px-4 py-2.5 text-[14px] font-semibold text-[#111010] transition-colors hover:bg-[#FF791F] disabled:opacity-60"
             >
               {runningBatch ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Scanning Prospects...
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Auditing prospects...
                 </>
               ) : (
                 <>
                   <Play className="h-3.5 w-3.5" />
-                  Run Batch Prospect Audit
+                  Run batch audit
                 </>
               )}
             </button>
@@ -277,44 +267,42 @@ export default function AgencyStudioPage() {
       </div>
 
       {/* Prospect Results Table */}
-      <section className="no-print mt-6 overflow-hidden rounded-lg border border-[#443F3D]/80 bg-[#1E1B19]">
-        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#191716] px-5 py-3.5">
-          <h2 className="text-sm font-medium text-white">
-            Prospect Lead Queue ({results.length})
+      <section className="no-print mt-6 overflow-hidden rounded-lg border border-white/[0.12] bg-[#1D1B19]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#181615] px-5 py-3.5">
+          <h2 className="font-display text-base font-medium text-white">
+            Prospect queue ({results.length})
           </h2>
-          <span className="font-code text-[11px] uppercase tracking-wider text-white/45">
-            READY FOR OUTBOUND
-          </span>
+          <span className="text-xs text-white/48">Most recent first</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/[0.08] bg-[#161514] font-code text-[10px] uppercase tracking-[0.14em] text-white/48">
-                <th className="px-5 py-3">Prospect Domain</th>
+              <tr className="border-b border-white/[0.08] bg-[#151413] text-xs font-medium text-white/52">
+                <th className="px-5 py-3">Prospect domain</th>
                 <th className="px-4 py-3">Score</th>
-                <th className="px-4 py-3">Blindness Gap</th>
-                <th className="px-4 py-3">Smoking Gun</th>
-                <th className="px-5 py-3 text-right">Agency Actions</th>
+                <th className="px-4 py-3">Blindness gap</th>
+                <th className="px-4 py-3">Primary finding</th>
+                <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
               {results.map((r) => (
                 <tr key={r.id} className="transition-colors hover:bg-white/[0.025]">
                   <td className="px-5 py-3.5">
-                    <div className="font-medium text-white">{r.domain}</div>
-                    <div className="max-w-xs truncate font-code text-[11px] text-white/45">
+                    <div className="text-sm font-medium text-white">{r.domain}</div>
+                    <div className="max-w-xs truncate font-code text-[11px] text-white/46">
                       {r.targetUrl}
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 font-code font-semibold tabular-nums">
+                  <td className="px-4 py-3.5 font-code text-sm font-medium tabular-nums">
                     <span
                       className={
                         r.aiReadabilityScore < 60
                           ? "text-[#FF6600]"
                           : r.aiReadabilityScore < 80
-                            ? "text-[#FFB020]"
-                            : "text-[#66F646]"
+                            ? "text-[#E09F3E]"
+                            : "text-[#5CD19F]"
                       }
                     >
                       {r.aiReadabilityScore}/100
@@ -325,17 +313,17 @@ export default function AgencyStudioPage() {
                   </td>
                   <td className="px-4 py-3.5">
                     {r.shopifySoldOutLeak ? (
-                      <span className="inline-flex items-center gap-1 rounded border border-[#FF6600]/40 bg-[#FF6600]/14 px-2 py-0.5 font-code text-[10px] font-semibold uppercase text-[#FF8B3D]">
+                      <span className="inline-flex items-center gap-1 rounded border border-[#FF6600]/38 bg-[#FF6600]/14 px-2 py-0.5 text-xs font-medium text-[#FF8B3D]">
                         <ShieldAlert className="h-3 w-3" />
-                        SOLD-OUT LEAK
+                        Sold-out leak
                       </span>
                     ) : r.findings.some((f) => f.severity === "critical") ? (
-                      <span className="inline-flex items-center rounded border border-[#FFB020]/35 bg-[#FFB020]/12 px-2 py-0.5 font-code text-[10px] font-semibold uppercase text-[#FFC966]">
-                        CRITICAL BLOCK
+                      <span className="inline-flex items-center rounded border border-[#E09F3E]/35 bg-[#E09F3E]/12 px-2 py-0.5 text-xs font-medium text-[#EBB866]">
+                        Critical block
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded border border-[#66F646]/30 bg-[#66F646]/10 px-2 py-0.5 font-code text-[10px] uppercase text-[#66F646]">
-                        MINOR GAPS
+                      <span className="inline-flex items-center rounded border border-[#34B37E]/30 bg-[#34B37E]/12 px-2 py-0.5 text-xs text-[#5CD19F]">
+                        Minor gaps
                       </span>
                     )}
                   </td>
@@ -344,24 +332,24 @@ export default function AgencyStudioPage() {
                       <button
                         type="button"
                         onClick={() => void copyOutreachEmail(r)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#443F3D] bg-[#272320] px-2.5 py-1.5 font-code text-[11px] text-white/85 hover:border-white/35 hover:text-white"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#25221F] px-2.5 py-1.5 text-xs font-medium text-white/85 hover:border-white/30 hover:text-white"
                       >
                         {copiedId === r.id ? (
                           <>
-                            <Check className="h-3 w-3 text-[#66F646]" />
+                            <Check className="h-3 w-3 text-[#5CD19F]" />
                             Copied
                           </>
                         ) : (
                           <>
                             <Mail className="h-3 w-3 text-[#FF6600]" />
-                            Cold Email
+                            Copy email
                           </>
                         )}
                       </button>
                       <button
                         type="button"
                         onClick={() => setPreviewReport(r)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#EAEAE6] px-2.5 py-1.5 text-[11px] font-medium text-[#111010] hover:bg-white"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#EAEAE6] px-2.5 py-1.5 text-xs font-medium text-[#111010] hover:bg-white"
                       >
                         <Printer className="h-3 w-3" />
                         Client PDF

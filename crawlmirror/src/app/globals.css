@@ -2,54 +2,63 @@
 
 :root {
   --color-page: #111010;
-  --color-carbon: #11100f;
-  --color-band: #1f1e1e;
-  --color-band-deep: #1c1b1a;
-  --color-sidebar: #161514;
-  --color-ink: #1e1b19;
-  --color-coal: #2e2825;
-  --color-code: #272320;
-  --color-ash: #443f3d;
+  --color-sidebar: #151413;
+  --color-band: #1b1a19;
+  --color-band-alt: #1f1e1c;
+  --color-surface: #1d1b19;
+  --color-code: #25221f;
+  --color-line: rgba(255, 255, 255, 0.09);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
   --color-fog: #eaeae6;
-  --color-orange: #ff6600;
-  --color-orange-soft: #ff8b1a;
-  --color-blue: #383dd9;
-  --color-green: #66f646;
-  --color-text: #ffffff;
-  --color-muted: rgba(255, 255, 255, 0.64);
+  --color-accent: #ff6600;
+  --color-accent-hover: #ff791f;
+  --color-pass: #34b37e;
+  --color-warn: #e09f3e;
+  --color-cobalt: #4b55e8;
+  --color-ink: #ffffff;
+  --color-ink-muted: rgba(255, 255, 255, 0.66);
+  --color-ink-subtle: rgba(255, 255, 255, 0.46);
 }
 
 @theme inline {
   --color-background: var(--color-page);
-  --color-foreground: var(--color-text);
-  --font-sans: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-foreground: var(--color-ink);
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
   scroll-behavior: smooth;
   background-color: var(--color-page);
-  color: var(--color-text);
+  color: var(--color-ink);
 }
 
 body {
   background-color: var(--color-page);
-  color: var(--color-text);
-  font-family: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  text-wrap: balance;
+}
+
 .font-code {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Tactile fine grain overlay matching AgentMail warm-charcoal bands */
+/* Subtle tactile paper-grain surface matching AgentMail dark bands without glow */
 .grain-surface {
   position: relative;
 }
@@ -59,15 +68,14 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.045;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.5px, transparent 0.5px);
+  opacity: 0.04;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
   background-size: 6px 6px;
 }
 
-/* Dark warm-charcoal scrollbars for diff & code windows */
 .code-scroll::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 .code-scroll::-webkit-scrollbar-track {
@@ -75,15 +83,14 @@ body {
 }
 
 .code-scroll::-webkit-scrollbar-thumb {
-  background: #443f3d;
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
 
 .code-scroll::-webkit-scrollbar-thumb:hover {
-  background: #615a57;
+  background: rgba(255, 255, 255, 0.28);
 }
 
-/* Clean white-paper print output for White-Label Client PDF export */
 @media print {
   html,
   body {
