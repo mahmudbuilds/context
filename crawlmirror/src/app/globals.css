@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  --color-page: #111010;
+  --color-carbon: #11100f;
+  --color-band: #1f1e1e;
+  --color-band-deep: #1c1b1a;
+  --color-sidebar: #161514;
+  --color-ink: #1e1b19;
+  --color-coal: #2e2825;
+  --color-code: #272320;
+  --color-ash: #443f3d;
+  --color-fog: #eaeae6;
+  --color-orange: #ff6600;
+  --color-orange-soft: #ff8b1a;
+  --color-blue: #383dd9;
+  --color-green: #66f646;
+  --color-text: #ffffff;
+  --color-muted: rgba(255, 255, 255, 0.64);
+}
+
+@theme inline {
+  --color-background: var(--color-page);
+  --color-foreground: var(--color-text);
+  --font-sans: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-page);
+  color: var(--color-text);
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.font-code {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile fine grain overlay matching AgentMail warm-charcoal bands */
+.grain-surface {
+  position: relative;
+}
+
+.grain-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.5px, transparent 0.5px);
+  background-size: 6px 6px;
+}
+
+/* Dark warm-charcoal scrollbars for diff & code windows */
+.code-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.code-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-scroll::-webkit-scrollbar-thumb {
+  background: #443f3d;
+  border-radius: 999px;
+}
+
+.code-scroll::-webkit-scrollbar-thumb:hover {
+  background: #615a57;
+}
+
+/* Clean white-paper print output for White-Label Client PDF export */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111010 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-sheet {
+    display: block !important;
+    position: static !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    color: #111010 !important;
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+}
