@@ -313,17 +313,17 @@ export function DashboardWorkspace() {
           <button
             type="button"
             onClick={() => setShowWhiteLabelModal(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/[0.11] bg-[#16161A] px-3.5 py-2 text-[13px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E2DF] bg-[#FFFFFF] px-3.5 py-1.5 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#F6F5F4] active:scale-[0.98]"
           >
-            <Printer className="h-3.5 w-3.5 text-zinc-400" />
+            <Printer className="h-3.5 w-3.5 text-[#57534E]" />
             Client PDF
           </button>
         ) : (
           <Link
             href="/agency"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.11] bg-[#16161A] px-3.5 py-2 text-[13px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E2DF] bg-[#FFFFFF] px-3.5 py-1.5 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#F6F5F4]"
           >
-            <Building2 className="h-3.5 w-3.5 text-zinc-400" />
+            <Building2 className="h-3.5 w-3.5 text-[#57534E]" />
             Batch scan
           </Link>
         )
@@ -333,32 +333,32 @@ export function DashboardWorkspace() {
         {activeSection === "scanner" && (
           <motion.div
             key="view-scanner"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
             className="space-y-6"
           >
-            {/* Clean URL Check Bar */}
-            <section className="no-print surface-card rounded-2xl p-4 sm:p-5">
+            {/* Light Operational URL Check Bar */}
+            <section className="no-print surface-elevated rounded-2xl p-4 sm:p-5">
               <form onSubmit={handleSubmit} className="space-y-3.5">
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
                   <div className="relative flex flex-1 items-center">
-                    <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-500" />
+                    <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#78736F]" />
                     <input
                       type="text"
                       value={urlInput}
                       onChange={(e) => setUrlInput(e.target.value)}
                       placeholder="Paste any website or Shopify product URL (e.g. context.dev)"
                       aria-label="Website URL to audit"
-                      className="w-full rounded-xl border border-white/[0.08] bg-[#101013] py-3 pl-10 pr-3.5 text-[14px] text-white placeholder:text-zinc-500 transition-colors focus:border-[#FF6B2C]/60 focus:outline-none"
+                      className="w-full rounded-xl border border-[#E2E2DF] bg-[#F9F9F8] py-2.5 pl-10 pr-3.5 text-[14px] text-[#111111] placeholder:text-[#8E8983] transition-colors focus:border-[#0055FF] focus:bg-[#FFFFFF] focus:outline-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={scanning}
-                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#FF6B2C] px-5 py-3 text-[14px] font-semibold text-[#0C0C0E] transition-all hover:bg-[#FF7E47] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-65"
+                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111111] px-5 py-2.5 text-[14px] font-medium text-white transition-all duration-150 hover:bg-[#292524] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-65"
                   >
                     {scanning ? (
                       <>
@@ -373,7 +373,7 @@ export function DashboardWorkspace() {
 
                 <div className="flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-zinc-500">Examples:</span>
+                    <span className="text-[#78736F]">Examples:</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -381,7 +381,7 @@ export function DashboardWorkspace() {
                         setIsSampleView(true);
                         setScanError(null);
                       }}
-                      className="cursor-pointer rounded-full border border-white/[0.08] bg-[#101013] px-3 py-1 text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
+                      className="cursor-pointer rounded-full bg-[#F6F5F4] px-3 py-1 font-medium text-[#292524] transition-colors hover:bg-[#EAE8E4]"
                     >
                       Shopify store
                     </button>
@@ -392,7 +392,7 @@ export function DashboardWorkspace() {
                         setIsSampleView(true);
                         setScanError(null);
                       }}
-                      className="cursor-pointer rounded-full border border-white/[0.08] bg-[#101013] px-3 py-1 text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
+                      className="cursor-pointer rounded-full bg-[#F6F5F4] px-3 py-1 font-medium text-[#292524] transition-colors hover:bg-[#EAE8E4]"
                     >
                       SaaS pricing
                     </button>
@@ -403,7 +403,7 @@ export function DashboardWorkspace() {
                         setUrlInput("https://www.context.dev");
                         void runLiveScan("https://www.context.dev");
                       }}
-                      className="cursor-pointer rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-emerald-300 transition-colors hover:bg-emerald-500/15 disabled:opacity-50"
+                      className="cursor-pointer rounded-full bg-[#EEF4FF] px-3 py-1 font-medium text-[#0055FF] transition-colors hover:bg-[#DCE8FF] disabled:opacity-50"
                     >
                       Scan context.dev live
                     </button>
@@ -412,7 +412,7 @@ export function DashboardWorkspace() {
                   <button
                     type="button"
                     onClick={() => setShowKeyInput((v) => !v)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-zinc-400 transition-colors hover:text-white"
+                    className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[#57534E] transition-colors hover:text-[#111111]"
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
                     {showKeyInput ? "Hide options" : "API options"}
@@ -428,7 +428,7 @@ export function DashboardWorkspace() {
                       transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                       className="overflow-hidden"
                     >
-                      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.07] bg-[#101013] p-3.5 sm:flex-row sm:items-center">
+                      <div className="flex flex-col gap-3 rounded-xl border border-[#E5E4E1] bg-[#F9F9F8] p-3.5 sm:flex-row sm:items-center">
                         <input
                           type="password"
                           value={byoKey}
@@ -437,14 +437,14 @@ export function DashboardWorkspace() {
                             handleBrandUpdate({ ...agencyBrand, byoContextDevKey: e.target.value });
                           }}
                           placeholder="Optional Context.dev API key (for deep mode & brand lookup)"
-                          className="flex-1 rounded-lg border border-white/[0.1] bg-[#16161A] px-3 py-2 font-code text-[12px] text-white placeholder:text-zinc-500 focus:border-[#FF6B2C]/60 focus:outline-none"
+                          className="flex-1 rounded-lg border border-[#E2E2DF] bg-[#FFFFFF] px-3 py-2 font-code text-[12px] text-[#111111] placeholder:text-[#8E8983] focus:border-[#0055FF] focus:outline-none"
                         />
-                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12.5px] text-zinc-300">
+                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#292524]">
                           <input
                             type="checkbox"
                             checked={deepMode}
                             onChange={(e) => setDeepMode(e.target.checked)}
-                            className="h-4 w-4 rounded accent-[#FF6B2C]"
+                            className="h-4 w-4 rounded accent-[#0055FF]"
                           />
                           Live AI pricing check
                         </label>
@@ -460,9 +460,9 @@ export function DashboardWorkspace() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#FF6B2C]/30 bg-[#FF6B2C]/10 px-4 py-3 text-[13px] text-[#FF9B6E]"
+                    className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#F5C5BC] bg-[#FFF2EF] px-4 py-3 text-[13px] text-[#B91C1C]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B2C]" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E5391D]" />
                     <span>{scanError}</span>
                   </motion.div>
                 )}
@@ -474,9 +474,9 @@ export function DashboardWorkspace() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[13px] text-emerald-300"
+                    className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#BFE6C8] bg-[#EEFAF1] px-4 py-3 text-[13px] text-[#14832B]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#14832B]" />
                     <span>{statusBanner}</span>
                   </motion.div>
                 )}
@@ -484,9 +484,9 @@ export function DashboardWorkspace() {
             </section>
 
             {isSampleView && (
-              <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-[#131317] px-4 py-3 text-[13px] text-zinc-400">
+              <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E2DF] bg-[#FFFFFF] px-4 py-3 text-[13px] text-[#57534E]">
                 <span>
-                  <strong className="font-medium text-zinc-200">Example report:</strong>{" "}
+                  <strong className="font-semibold text-[#111111]">Example report:</strong>{" "}
                   {activeReport.platform === "shopify"
                     ? 'Shopify store with a hidden "Sold out" HTML leak'
                     : "Client-rendered SaaS pricing page"}
@@ -494,9 +494,9 @@ export function DashboardWorkspace() {
                 </span>
                 <Link
                   href="/agency"
-                  className="font-medium text-[#FF8F5C] transition-colors hover:text-[#FFA57B]"
+                  className="font-medium text-[#0055FF] transition-colors hover:text-[#0044CC]"
                 >
-                  Batch scan 10 URLs →
+                  Batch scan 10 URLs &rarr;
                 </Link>
               </div>
             )}
@@ -512,24 +512,24 @@ export function DashboardWorkspace() {
         {activeSection === "patches" && (
           <motion.div
             key="view-patches"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
             className="space-y-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => handleSectionSelect("scanner")}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-zinc-400 transition-colors hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#57534E] transition-colors hover:text-[#111111]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to {activeReport.domain} audit
               </button>
 
               {statusBanner && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 py-1 text-[12px] text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEFAF1] px-3 py-1 text-[12px] font-medium text-[#14832B]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   {statusBanner}
                 </span>
@@ -552,16 +552,16 @@ export function DashboardWorkspace() {
         {activeSection === "pricing" && (
           <motion.div
             key="view-pricing"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
             className="space-y-5"
           >
             <button
               type="button"
               onClick={() => handleSectionSelect("scanner")}
-              className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-zinc-400 transition-colors hover:text-white"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#57534E] transition-colors hover:text-[#111111]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to site audit

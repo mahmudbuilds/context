@@ -124,16 +124,16 @@ export function DashboardShell({
     const compact = !isMobile && collapsed;
 
     return (
-      <div className="flex h-full flex-col justify-between bg-[#111114] text-[#F5F5F7]">
+      <div className="flex h-full flex-col justify-between bg-[#F9F9F8] text-[#111111]">
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Sidebar Brand Header */}
-          <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] px-4">
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#E2E2DF] px-4">
             <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FF6B2C] text-[#0C0C0E]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#111111] text-white">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
-                  className="h-[18px] w-[18px]"
+                  className="h-[17px] w-[17px]"
                   stroke="currentColor"
                   strokeWidth="2.1"
                   strokeLinecap="round"
@@ -145,7 +145,7 @@ export function DashboardShell({
                 </svg>
               </div>
               {!compact && (
-                <span className="truncate text-[16px] font-semibold tracking-[-0.02em] text-white">
+                <span className="truncate text-[16px] font-semibold tracking-[-0.025em] text-[#111111]">
                   CrawlMirror
                 </span>
               )}
@@ -155,7 +155,7 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="cursor-pointer rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-[#57534E] transition-colors hover:bg-[#EAE8E4] hover:text-[#111111]"
                 aria-label="Close navigation"
               >
                 <X className="h-4 w-4" />
@@ -164,7 +164,7 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={() => setCollapsed((c) => !c)}
-                className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-white/[0.08] bg-[#16161A] text-zinc-400 transition-colors hover:border-white/20 hover:text-white lg:inline-flex"
+                className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E2E2DF] bg-[#FFFFFF] text-[#57534E] transition-colors hover:border-[#C9C7C2] hover:text-[#111111] lg:inline-flex"
                 title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
@@ -182,7 +182,7 @@ export function DashboardShell({
             {navGroups.map((section) => (
               <div key={section.group}>
                 {!compact && (
-                  <div className="mb-2 px-3 text-[11px] font-medium tracking-[0.04em] text-zinc-500 uppercase">
+                  <div className="mb-2 px-3 font-code text-[10.5px] font-medium tracking-[0.06em] text-[#8E8983] uppercase">
                     {section.group}
                   </div>
                 )}
@@ -200,14 +200,14 @@ export function DashboardShell({
                           <motion.span
                             layoutId={isMobile ? "mobile-nav-pill" : "sidebar-active-pill"}
                             transition={SPRING_SNAPPY}
-                            className="absolute inset-0 rounded-xl border border-white/[0.09] bg-[#1B1B20]"
+                            className="absolute inset-0 rounded-xl border border-[#E2E2DF] bg-[#FFFFFF] shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
                           />
                         )}
                         <Icon
                           className={`relative z-10 h-4 w-4 shrink-0 transition-colors ${
                             item.active
-                              ? "text-[#FF6B2C]"
-                              : "text-zinc-400 group-hover:text-zinc-200"
+                              ? "text-[#0055FF]"
+                              : "text-[#78736F] group-hover:text-[#111111]"
                           }`}
                         />
                         {!compact && (
@@ -216,7 +216,7 @@ export function DashboardShell({
                           </span>
                         )}
                         {!compact && item.badge && (
-                          <span className="relative z-10 rounded-full bg-white/[0.07] px-2 py-0.5 font-code text-[11px] text-zinc-300">
+                          <span className="relative z-10 rounded-full bg-[#F2EFE9] px-2 py-0.5 font-code text-[11px] font-medium text-[#292524]">
                             {item.badge}
                           </span>
                         )}
@@ -225,8 +225,8 @@ export function DashboardShell({
 
                     const classes = `group relative flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors ${
                       item.active
-                        ? "text-white"
-                        : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
+                        ? "text-[#111111]"
+                        : "text-[#57534E] hover:bg-[#EFECE7] hover:text-[#111111]"
                     } ${compact ? "justify-center" : ""}`;
 
                     if (isLocalAction) {
@@ -262,8 +262,8 @@ export function DashboardShell({
 
           {/* Recent Audits */}
           {!compact && recentScans.length > 0 && (
-            <div className="mx-3 mt-1 flex min-h-0 flex-1 flex-col border-t border-white/[0.07] pt-4">
-              <div className="mb-2 flex items-center gap-1.5 px-2.5 text-[11px] font-medium tracking-[0.04em] text-zinc-500 uppercase">
+            <div className="mx-3 mt-1 flex min-h-0 flex-1 flex-col border-t border-[#E5E4E1] pt-4">
+              <div className="mb-2 flex items-center gap-1.5 px-2.5 font-code text-[10.5px] font-medium tracking-[0.06em] text-[#8E8983] uppercase">
                 <Clock className="h-3.5 w-3.5" />
                 Recent checks
               </div>
@@ -280,18 +280,18 @@ export function DashboardShell({
                       }}
                       className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
                         selected
-                          ? "bg-[#1B1B20] text-white"
-                          : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
+                          ? "bg-[#FFFFFF] font-medium text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-[#E2E2DF]"
+                          : "text-[#57534E] hover:bg-[#EFECE7] hover:text-[#111111]"
                       }`}
                     >
                       <span className="truncate">{scan.domain}</span>
                       <span
                         className={`shrink-0 font-code text-[12px] font-medium tabular-nums ${
                           scan.aiReadabilityScore < 55
-                            ? "text-[#FF8F5C]"
+                            ? "text-[#E5391D]"
                             : scan.aiReadabilityScore < 80
-                              ? "text-amber-300"
-                              : "text-emerald-300"
+                              ? "text-[#B45309]"
+                              : "text-[#14832B]"
                         }`}
                       >
                         {scan.aiReadabilityScore}
@@ -305,11 +305,11 @@ export function DashboardShell({
         </div>
 
         {/* Bottom Footer Link */}
-        <div className="shrink-0 border-t border-white/[0.07] p-3">
+        <div className="shrink-0 border-t border-[#E2E2DF] p-3">
           <Link
             href="/"
             title="Back to home"
-            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[14px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.04] hover:text-white ${
+            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[14px] font-medium text-[#57534E] transition-colors hover:bg-[#EFECE7] hover:text-[#111111] ${
               compact ? "justify-center" : ""
             }`}
           >
@@ -322,11 +322,11 @@ export function DashboardShell({
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0C0C0E] text-[#F5F5F7]">
+    <div className="flex min-h-screen bg-[#F4F5F6] text-[#111111]">
       <motion.aside
-        animate={{ width: collapsed ? 72 : 248 }}
-        transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
-        className="no-print sticky top-0 hidden h-screen shrink-0 border-r border-white/[0.07] lg:block"
+        animate={{ width: collapsed ? 72 : 252 }}
+        transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+        className="no-print sticky top-0 hidden h-screen shrink-0 border-r border-[#E2E2DF] lg:block"
       >
         {renderSidebarInner(false)}
       </motion.aside>
@@ -338,16 +338,16 @@ export function DashboardShell({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 bg-[#111111]/35 backdrop-blur-xs"
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
-              initial={{ x: -264 }}
+              initial={{ x: -268 }}
               animate={{ x: 0 }}
-              exit={{ x: -264 }}
-              transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-              className="relative z-10 h-full w-64 border-r border-white/[0.09] bg-[#111114]"
+              exit={{ x: -268 }}
+              transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
+              className="relative z-10 h-full w-64 border-r border-[#E2E2DF] bg-[#F9F9F8] shadow-xl"
             >
               {renderSidebarInner(true)}
             </motion.div>
@@ -356,22 +356,22 @@ export function DashboardShell({
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-white/[0.07] bg-[#0C0C0E]/82 px-5 backdrop-blur-xl sm:px-8">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#E2E2DF] bg-[#FFFFFF]/90 px-5 backdrop-blur-md sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.1] bg-[#16161A] text-zinc-300 transition-colors hover:text-white lg:hidden"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E2E2DF] bg-[#FFFFFF] text-[#57534E] transition-colors hover:bg-[#F6F5F4] hover:text-[#111111] lg:hidden"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-white">
+              <h1 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-[#111111]">
                 {pageTitle}
               </h1>
               {pageSubtitle && (
-                <p className="hidden truncate text-[13px] text-zinc-400 sm:block">
+                <p className="hidden truncate text-[13px] text-[#78736F] sm:block">
                   {pageSubtitle}
                 </p>
               )}
@@ -381,7 +381,7 @@ export function DashboardShell({
           <div className="flex shrink-0 items-center gap-2.5">{headerRight}</div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-7 sm:px-8 sm:py-9">
           {children}
         </main>
       </div>
