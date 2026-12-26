@@ -1,52 +1,80 @@
 @import "tailwindcss";
 
 :root {
-  --color-page: #111010;
-  --color-sidebar: #151413;
-  --color-band: #1b1a19;
-  --color-band-alt: #1f1e1c;
-  --color-surface: #1d1b19;
-  --color-code: #25221f;
-  --color-line: rgba(255, 255, 255, 0.09);
-  --color-line-strong: rgba(255, 255, 255, 0.16);
-  --color-fog: #eaeae6;
-  --color-accent: #ff6600;
-  --color-accent-hover: #ff791f;
-  --color-pass: #34b37e;
-  --color-warn: #e09f3e;
-  --color-cobalt: #4b55e8;
-  --color-ink: #ffffff;
-  --color-ink-muted: rgba(255, 255, 255, 0.66);
-  --color-ink-subtle: rgba(255, 255, 255, 0.46);
+  --bg-canvas: #0c0c0e;
+  --bg-subtle: #111114;
+  --bg-surface: #16161a;
+  --bg-elevated: #1d1d22;
+  --bg-well: #101013;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  --ink-primary: #f5f5f7;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #82828e;
+
+  --accent: #ff6b2c;
+  --accent-hover: #ff7e47;
+  --pass: #34d399;
+  --warn: #fbbf24;
+  --info: #60a5fa;
 }
 
 @theme inline {
-  --color-background: var(--color-page);
-  --color-foreground: var(--color-ink);
-  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--ink-primary);
+  --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--color-page);
-  color: var(--color-ink);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  color-scheme: dark;
 }
 
 body {
-  background-color: var(--color-page);
-  color: var(--color-ink);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+input,
+textarea {
+  caret-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(255, 107, 44, 0.78);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: rgba(255, 107, 44, 0.28);
+  color: #ffffff;
+}
+
 .font-display {
-  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  font-synthesis: none;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   text-wrap: balance;
 }
 
@@ -58,24 +86,23 @@ body {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Subtle tactile paper-grain surface matching AgentMail dark bands without glow */
-.grain-surface {
-  position: relative;
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.grain-surface::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
-  background-size: 6px 6px;
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 48px rgba(0, 0, 0, 0.34);
 }
 
 .code-scroll::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 .code-scroll::-webkit-scrollbar-track {
@@ -83,12 +110,18 @@ body {
 }
 
 .code-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 999px;
 }
 
 .code-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @media print {

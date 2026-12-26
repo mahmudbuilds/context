@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
 import { ConvexReactClient } from "convex/react";
 import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import { authClient } from "@/lib/auth-client";
@@ -20,16 +21,18 @@ export function ConvexClientProvider({
   }, []);
 
   if (!client) {
-    return <>{children}</>;
+    return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
   }
 
   return (
-    <ConvexBetterAuthProvider
-      client={client}
-      authClient={authClient}
-      initialToken={initialToken}
-    >
-      {children}
-    </ConvexBetterAuthProvider>
+    <MotionConfig reducedMotion="user">
+      <ConvexBetterAuthProvider
+        client={client}
+        authClient={authClient}
+        initialToken={initialToken}
+      >
+        {children}
+      </ConvexBetterAuthProvider>
+    </MotionConfig>
   );
 }

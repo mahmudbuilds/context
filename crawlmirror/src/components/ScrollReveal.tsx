@@ -1,17 +1,26 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { type ReactNode } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+
+export const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export const SPRING_SNAPPY = {
+  type: "spring" as const,
+  stiffness: 420,
+  damping: 34,
+  mass: 0.8,
+};
 
 /**
- * Top hairline scroll progress bar in signal orange (#FF6600).
+ * Hairline scroll progress bar along the top edge.
  */
 export function ScrollProgressBar() {
   const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
+    stiffness: 200,
+    damping: 32,
     restDelta: 0.001,
   });
 
@@ -20,81 +29,65 @@ export function ScrollProgressBar() {
   return (
     <motion.div
       style={{ scaleX, transformOrigin: "0% 50%" }}
-      className="no-print fixed top-0 right-0 left-0 z-50 h-[2px] bg-[#FF6600]"
+      className="no-print fixed top-0 right-0 left-0 z-50 h-[2px] bg-[#FF6B2C]/90"
     />
   );
 }
 
 /**
- * AgentMail-inspired scroll word reveal tuned to taste-skill motion curves:
- * respects prefers-reduced-motion and settles cleanly without bounce.
+ * Immediate, smooth mount entrance for above-the-fold hero elements.
  */
-export function WordReveal({
-  text,
+export function HeroFadeIn({
+  children,
   className = "",
-  as = "h2",
-  tone = "light",
   delay = 0,
+  yOffset = 14,
+  blur = false,
 }: {
-  text: string;
+  children: ReactNode;
   className?: string;
-  as?: "h1" | "h2" | "h3" | "p";
-  tone?: "light" | "dark";
   delay?: number;
+  yOffset?: number;
+  blur?: boolean;
 }) {
   const prefersReduced = useReducedMotion();
-  const words = text.split(" ");
-  const finalColor = tone === "light" ? "#FFFFFF" : "#111010";
-  const Tag = as;
 
   if (prefersReduced) {
-    return <Tag className={className}>{text}</Tag>;
+    return <div className={className}>{children}</div>;
   }
 
   return (
-    <Tag className={className}>
-      {words.map((word, index) => (
-        <span key={`${word}-${index}`} className="inline-block overflow-hidden align-bottom">
-          <motion.span
-            initial={{ opacity: 0, y: 14, color: "#FF6600" }}
-            whileInView={{ opacity: 1, y: 0, color: finalColor }}
-            viewport={{ once: true, amount: 0.45 }}
-            transition={{
-              opacity: {
-                duration: 0.6,
-                delay: delay + index * 0.048,
-                ease: [0.16, 1, 0.3, 1],
-              },
-              y: {
-                duration: 0.6,
-                delay: delay + index * 0.048,
-                ease: [0.16, 1, 0.3, 1],
-              },
-              color: {
-                duration: 0.75,
-                delay: delay + index * 0.048 + 0.18,
-                ease: [0.37, 0, 0.63, 1],
-              },
-            }}
-            className="inline-block"
-          >
-            {word}
-            {index < words.length - 1 ? "\u00A0" : ""}
-          </motion.span>
-        </span>
-      ))}
-    </Tag>
+    <motion.div
+      initial={{
+        opacity: 0,
+        y: yOffset,
+        filter: blur ? "blur(6px)" : "blur(0px)",
+      }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+      }}
+      transition={{
+        duration: 0.62,
+        delay,
+        ease: EASE_OUT_EXPO,
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 
 /**
- * Quiet 14px rise reveal for key page beats; goes straight to result on reduced motion.
+ * Gentle scroll-triggered reveal for below-the-fold sections.
  */
 export function ScrollFadeIn({
   children,
   className = "",
   delay = 0,
-  yOffset = 14,
+  yOffset = 16,
 }: {
   children: ReactNode;
   className?: string;
@@ -111,11 +104,11 @@ export function ScrollFadeIn({
     <motion.div
       initial={{ opacity: 0, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
+      viewport={{ once: true, amount: 0.16 }}
       transition={{
-        duration: 0.65,
+        duration: 0.56,
         delay,
-        ease: [0.16, 1, 0.3, 1],
+        ease: EASE_OUT_EXPO,
       }}
       className={className}
     >
@@ -125,77 +118,63 @@ export function ScrollFadeIn({
 }
 
 /**
- * Scroll-driven vertical parallax shift for the signature stage.
+ * Staggered list container for smooth, crisp item entrances.
  */
-export function ScrollParallax({
+export function StaggerGroup({
   children,
-  offset = 24,
   className = "",
+  stagger = 0.055,
 }: {
   children: ReactNode;
-  offset?: number;
   className?: string;
+  stagger?: number;
 }) {
   const prefersReduced = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const rawY = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
-  const y = useSpring(rawY, { stiffness: 120, damping: 24 });
 
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
   }
 
   return (
-    <motion.div ref={ref} style={{ y }} className={className}>
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.12 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: stagger,
+          },
+        },
+      }}
+      className={className}
+    >
       {children}
     </motion.div>
   );
 }
 
-/**
- * Quiet orbital wireframe backdrop behind the hero diff stage.
- */
-export function OrbitalBackdrop({ className = "" }: { className?: string }) {
+export function StaggerItem({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none select-none overflow-hidden ${className}`}
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, y: 12 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.45, ease: EASE_OUT_EXPO },
+        },
+      }}
+      className={className}
     >
-      <svg
-        viewBox="0 0 900 420"
-        fill="none"
-        className="h-full w-full opacity-40"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <ellipse
-          cx="450"
-          cy="360"
-          rx="410"
-          ry="210"
-          stroke="#443F3D"
-          strokeWidth="1"
-          strokeDasharray="4 6"
-        />
-        <ellipse cx="450" cy="360" rx="315" ry="160" stroke="#443F3D" strokeWidth="1" />
-        <ellipse
-          cx="450"
-          cy="360"
-          rx="215"
-          ry="110"
-          stroke="#FF6600"
-          strokeOpacity="0.32"
-          strokeWidth="1"
-          strokeDasharray="3 5"
-        />
-        <path d="M90 360 Q 450 90 810 360" stroke="#443F3D" strokeWidth="1" />
-        <circle cx="232" cy="242" r="3.5" fill="#FF6600" />
-        <circle cx="668" cy="236" r="3.5" fill="#4B55E8" />
-        <circle cx="450" cy="198" r="3" fill="#34B37E" />
-      </svg>
-    </div>
+      {children}
+    </motion.div>
   );
 }

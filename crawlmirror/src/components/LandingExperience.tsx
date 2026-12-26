@@ -5,91 +5,75 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowRight,
   Bot,
-  Building2,
   Check,
   Code2,
   Copy,
   Eye,
-  LayoutDashboard,
-  ScanSearch,
-  Terminal,
+  FileCode2,
+  Search,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import {
-  OrbitalBackdrop,
+  EASE_OUT_EXPO,
+  HeroFadeIn,
+  SPRING_SNAPPY,
   ScrollFadeIn,
-  ScrollParallax,
   ScrollProgressBar,
-  WordReveal,
+  StaggerGroup,
+  StaggerItem,
 } from "./ScrollReveal";
 import { PricingSection, type CheckoutTier } from "./PricingSection";
 import { SAMPLE_SHOPIFY_DAWN_REPORT } from "@/lib/sample-reports";
 
-const CRAWLERS = [
-  { name: "OAI-SearchBot", role: "ChatGPT live search" },
-  { name: "PerplexityBot", role: "Perplexity citations" },
-  { name: "Claude-SearchBot", role: "Claude web search" },
-  { name: "GPTBot", role: "OpenAI training" },
-  { name: "ClaudeBot", role: "Anthropic training" },
-  { name: "Google-Extended", role: "Gemini training" },
+const LIVE_SEARCH_BOTS = [
+  { name: "OAI-SearchBot", label: "ChatGPT Search" },
+  { name: "PerplexityBot", label: "Perplexity" },
+  { name: "Claude-SearchBot", label: "Claude Search" },
 ];
 
-const PRODUCT_PILLARS = [
+const TRAINING_BOTS = [
+  { name: "GPTBot", label: "OpenAI training" },
+  { name: "ClaudeBot", label: "Anthropic training" },
+  { name: "Google-Extended", label: "Gemini training" },
+];
+
+const STEPS = [
   {
-    id: "diff",
-    title: "Dual-pass crawler mirror",
-    summary:
-      "Each URL is fetched twice in parallel: once with full JavaScript rendering via Context.dev and once as raw OAI-SearchBot HTML. Compare word counts, prices, and specs side by side.",
-    previewTitle: "Sample diff · nordicbrew.example.com",
-    previewLines: [
-      { kind: "human", text: "Browser (JS):   $168.00 · In Stock · 1200W PID · 412 reviews (1,180 words)" },
-      { kind: "bot", text: "Raw AI bot:     Sold out · Loading specs... · Loading reviews... (460 words)" },
-      { kind: "meta", text: "Measured gap:   61% of visible copy missing from raw HTML" },
-    ],
+    id: "compare",
+    step: "01",
+    title: "Compare browser vs. AI view",
+    caption:
+      "We fetch your page twice in parallel—once with JavaScript rendered and once as raw HTML—so you immediately see what disappears.",
+    previewLabel: "Word count comparison · nordicbrew.example.com",
+    previewType: "diff" as const,
   },
   {
-    id: "shopify",
-    title: "Shopify Dawn 'Sold out' leak detection",
-    summary:
-      "Shopify Dawn prints hidden Sold out badge markup into raw HTML and hides it with CSS. Non-JS shopping bots ignore CSS and report in-stock products as unavailable.",
-    previewTitle: "snippets/price.liquid patch",
-    previewLines: [
-      { kind: "bot", text: '- <span class="badge price__badge-sold-out">Sold out</span>' },
-      { kind: "human", text: "+ {%- unless target_available -%}" },
-      { kind: "human", text: '+   <span class="badge price__badge-sold-out">Sold out</span>' },
-      { kind: "human", text: "+ {%- endunless -%}" },
-    ],
+    id: "leaks",
+    step: "02",
+    title: "Spot hidden Shopify 'Sold out' leaks",
+    caption:
+      "Themes like Shopify Dawn hide Sold out badges with CSS. Non-JS AI shopping crawlers ignore CSS and tell shoppers your item is out of stock.",
+    previewLabel: "Raw HTML caught by OAI-SearchBot",
+    previewType: "leak" as const,
   },
   {
-    id: "robots",
-    title: "Separate live search from model training",
-    summary:
-      "Blocking training crawlers often blocks PerplexityBot or OAI-SearchBot by mistake. CrawlMirror checks all six bots individually and writes clean robots.txt and /llms.txt files.",
-    previewTitle: "robots.txt policy",
-    previewLines: [
-      { kind: "human", text: "User-agent: OAI-SearchBot      Allow: /      (live search)" },
-      { kind: "human", text: "User-agent: PerplexityBot      Allow: /      (live search)" },
-      { kind: "meta", text: "User-agent: GPTBot             Disallow: /   (model training)" },
-    ],
-  },
-  {
-    id: "agency",
-    title: "White-label agency client reports",
-    summary:
-      "Batch-scan up to ten prospect domains at once, add your agency name and color, print clean client PDFs, and copy personalized outreach emails referencing live HTML evidence.",
-    previewTitle: "Agency delivery bundle",
-    previewLines: [
-      { kind: "meta", text: "Subject: AI search crawlers see nordicbrew.example.com as 'Sold out'" },
-      { kind: "human", text: "Included: White-label executive PDF teardown" },
-      { kind: "human", text: "Included: 5-file .zip remediation patch bundle" },
-    ],
+    id: "fix",
+    step: "03",
+    title: "Copy & paste the exact fixes",
+    caption:
+      "Download a tailored fix kit with Liquid guards, a clean robots.txt, /llms.txt, and JSON-LD schema—plus a branded PDF for clients.",
+    previewLabel: "Included in every generated fix kit",
+    previewType: "kit" as const,
   },
 ];
 
 const CODE_TABS = [
   {
     id: "liquid",
-    label: "Liquid fix",
+    label: "Shopify Liquid",
     filename: "snippets/price.liquid",
     code: SAMPLE_SHOPIFY_DAWN_REPORT.patchBundle.shopifyLiquidPatch,
   },
@@ -116,7 +100,7 @@ const CODE_TABS = [
 export function LandingExperience() {
   const router = useRouter();
   const [heroUrl, setHeroUrl] = useState("");
-  const [activePillar, setActivePillar] = useState(0);
+  const [activeStep, setActiveStep] = useState(0);
   const [activeCodeTab, setActiveCodeTab] = useState<(typeof CODE_TABS)[number]["id"]>("liquid");
   const [copiedCode, setCopiedCode] = useState(false);
   const [loadingTier, setLoadingTier] = useState<CheckoutTier | null>(null);
@@ -164,22 +148,22 @@ export function LandingExperience() {
     }
   };
 
-  const currentPillar = PRODUCT_PILLARS[activePillar];
+  const currentStep = STEPS[activeStep];
   const currentCode = CODE_TABS.find((t) => t.id === activeCodeTab) ?? CODE_TABS[0];
 
   return (
-    <div className="min-h-screen bg-[#111010] text-white">
+    <div className="min-h-screen bg-[#0C0C0E] text-[#F5F5F7]">
       <ScrollProgressBar />
 
-      {/* Clean 64px Header — Menu at 15px Instrument Sans native spacing */}
-      <header className="sticky top-0 z-40 h-16 border-b border-white/[0.09] bg-[#111010]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between px-5 sm:px-10">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#FF6600] text-[#111010]">
+      {/* Clean Sticky Header */}
+      <header className="sticky top-0 z-40 h-16 border-b border-white/[0.07] bg-[#0C0C0E]/82 backdrop-blur-xl">
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-5 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-90">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF6B2C] text-[#0C0C0E]">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
-                className="h-4.5 w-4.5"
+                className="h-[18px] w-[18px]"
                 stroke="currentColor"
                 strokeWidth="2.1"
                 strokeLinecap="round"
@@ -190,488 +174,562 @@ export function LandingExperience() {
                 <line x1="12" y1="2.5" x2="12" y2="21.5" />
               </svg>
             </div>
-            <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-white">
+            <span className="text-[16px] font-semibold tracking-[-0.02em] text-white">
               CrawlMirror
             </span>
           </Link>
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-7 text-[15px] font-medium text-white/68 md:flex">
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-8 text-[14px] font-medium text-zinc-400 md:flex"
+          >
             <a href="#how-it-works" className="transition-colors hover:text-white">
               How it works
             </a>
-            <a href="#patch-kit" className="transition-colors hover:text-white">
+            <a href="#fix-kit" className="transition-colors hover:text-white">
               Fix kit
             </a>
             <a href="#pricing" className="transition-colors hover:text-white">
               Pricing
             </a>
             <Link href="/agency" className="transition-colors hover:text-white">
-              Agency studio
+              Agency
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <Link
               href="/auth"
-              className="hidden rounded-md border border-white/[0.14] px-3.5 py-2 text-[14px] font-medium text-white/80 transition-colors hover:border-white/30 hover:text-white sm:inline-flex"
+              className="hidden px-3 py-2 text-[14px] font-medium text-zinc-400 transition-colors hover:text-white sm:inline-flex"
             >
               Sign in
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#EAEAE6] px-4 py-2 text-[14px] font-medium text-[#111010] transition-colors hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F4F4F5] px-4 py-2 text-[14px] font-semibold text-[#0C0C0E] transition-all duration-150 hover:bg-white active:scale-[0.98]"
             >
-              <LayoutDashboard className="h-4 w-4" />
               Open dashboard
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-white/[0.08] pb-20 pt-16 sm:pb-28 sm:pt-24">
-        <OrbitalBackdrop className="absolute inset-x-0 bottom-0 h-[420px]" />
+      {/* HERO — Centered, Calm, Immediate Utility */}
+      <section className="relative overflow-hidden pb-24 pt-20 sm:pb-32 sm:pt-28">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px]"
+          style={{
+            background:
+              "radial-gradient(58% 48% at 50% 0%, rgba(255, 107, 44, 0.09) 0%, rgba(12, 12, 14, 0) 100%)",
+          }}
+        />
 
-        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-10">
-          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <WordReveal
-                as="h1"
-                text="See what AI crawlers read when they skip your JavaScript."
-                className="font-display text-[42px] font-medium leading-[0.98] tracking-[-0.03em] text-white sm:text-[64px]"
-              />
-            </div>
+        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <HeroFadeIn blur>
+              <h1 className="text-[40px] font-semibold leading-[1.06] tracking-[-0.03em] text-white sm:text-[56px] lg:text-[62px]">
+                See your website the way AI search sees it.
+              </h1>
+            </HeroFadeIn>
 
-            <div className="lg:col-span-4 lg:pb-1">
-              <ScrollFadeIn delay={0.14}>
-                <p className="text-[16px] leading-[1.52] text-white/68">
-                  Most AI search fetchers read raw HTML without running scripts or CSS. Audit any
-                  page to expose missing pricing, hidden Shopify{" "}
-                  <span className="font-code text-[14px] text-[#FF8B3D]">Sold out</span> tags, and
-                  blocked search bots.
-                </p>
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                  <Link
-                    href="/dashboard"
-                    className="inline-flex items-center rounded-md bg-[#EAEAE6] px-4 py-2.5 text-[14px] font-medium text-[#111010] transition-colors hover:bg-white"
+            <HeroFadeIn delay={0.08}>
+              <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-[1.6] text-zinc-400 sm:text-[18px]">
+                ChatGPT, Perplexity, and Claude read raw HTML without running JavaScript. Paste any
+                link to see what&apos;s missing and get ready-to-paste fixes in seconds.
+              </p>
+            </HeroFadeIn>
+
+            {/* Primary URL Check Bar */}
+            <HeroFadeIn delay={0.14} className="mx-auto mt-9 max-w-2xl">
+              <form
+                onSubmit={handleHeroScan}
+                className="rounded-2xl border border-white/[0.11] bg-[#141418] p-2 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-colors focus-within:border-[#FF6B2C]/55"
+              >
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="relative flex flex-1 items-center">
+                    <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-500" />
+                    <input
+                      type="text"
+                      value={heroUrl}
+                      onChange={(e) => setHeroUrl(e.target.value)}
+                      placeholder="Paste any website or Shopify product URL (e.g. context.dev)"
+                      aria-label="Website URL to audit"
+                      className="w-full rounded-xl bg-transparent py-3 pl-10 pr-3 text-[15px] text-white placeholder:text-zinc-500 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#FF6B2C] px-5 py-3 text-[14px] font-semibold text-[#0C0C0E] transition-all duration-150 hover:bg-[#FF7E47] active:scale-[0.985]"
                   >
-                    Open dashboard
-                  </Link>
-                  <Link
-                    href="/agency"
-                    className="inline-flex items-center gap-2 rounded-md border border-white/[0.14] bg-[#1D1B19] px-4 py-2.5 text-[14px] font-medium text-white/88 transition-colors hover:border-white/30 hover:text-white"
-                  >
-                    <Building2 className="h-4 w-4 text-[#FF6600]" />
-                    Agency studio
-                  </Link>
+                    Check my site
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-              </ScrollFadeIn>
-            </div>
-          </div>
+              </form>
 
-          {/* Live URL Audit Bar */}
-          <ScrollFadeIn delay={0.2} className="mt-12">
-            <form
-              onSubmit={handleHeroScan}
-              className="mx-auto max-w-4xl rounded-lg border border-white/[0.14] bg-[#1D1B19]/96 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
-            >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <div className="relative flex flex-1 items-center">
-                  <ScanSearch className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#FF6600]" />
-                  <input
-                    type="text"
-                    value={heroUrl}
-                    onChange={(e) => setHeroUrl(e.target.value)}
-                    placeholder="Enter a Shopify product URL, pricing page, or domain (e.g. context.dev)"
-                    aria-label="Website URL to audit"
-                    className="w-full rounded-md bg-[#25221F] py-3 pl-10 pr-3 font-code text-[13px] text-white placeholder:text-white/42 focus:outline-none focus:ring-1 focus:ring-[#FF6600]"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md bg-[#FF6600] px-5 py-3 text-[14px] font-semibold text-[#111010] transition-colors hover:bg-[#FF791F]"
-                >
-                  Run live audit
-                </button>
-              </div>
-
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1.5 pb-1 text-xs text-white/54">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span>Try a sample:</span>
-                  <Link
-                    href="/dashboard?sample=shopify"
-                    className="rounded border border-white/[0.1] bg-[#25221F] px-2.5 py-1 text-white/82 transition-colors hover:border-[#FF6600] hover:text-white"
-                  >
-                    Shopify Dawn leak
-                  </Link>
-                  <Link
-                    href="/dashboard?sample=saas"
-                    className="rounded border border-white/[0.1] bg-[#25221F] px-2.5 py-1 text-white/82 transition-colors hover:border-[#FF6600] hover:text-white"
-                  >
-                    Client-rendered SaaS
-                  </Link>
-                  <Link
-                    href="/dashboard?url=https%3A%2F%2Fwww.context.dev"
-                    className="rounded border border-[#34B37E]/40 bg-[#34B37E]/12 px-2.5 py-1 text-[#6AD4A5] transition-colors hover:bg-[#34B37E]/22"
-                  >
-                    Audit context.dev live
-                  </Link>
-                </div>
-                <span className="hidden sm:inline">Powered by Context.dev · No signup required</span>
-              </div>
-            </form>
-          </ScrollFadeIn>
-
-          {/* Signature Product Window — Scroll-linked parallax centerpiece */}
-          <ScrollParallax offset={22} className="mx-auto mt-10 max-w-4xl">
-            <div className="overflow-hidden rounded-xl border border-white/[0.14] bg-[#1D1B19] shadow-[0_32px_90px_rgba(0,0,0,0.62)]">
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FF6600] px-5 py-3 text-[#111010]">
-                <span className="text-[13px] font-semibold">
-                  Sample audit: nordicbrew.example.com — hidden &ldquo;Sold out&rdquo; HTML leak
-                </span>
-                <span className="rounded bg-[#111010] px-2.5 py-0.5 font-code text-xs text-[#EAEAE6] tabular-nums">
-                  Score 34/100 · 61% lost
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.09] bg-[#EAEAE6] px-5 py-2.5 font-code text-xs text-[#111010]">
-                <span>
-                  <span className="font-semibold text-[#FF6600]">$</span> compare
-                  https://nordicbrew.example.com/products/kettle --agent OAI-SearchBot
-                </span>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[13px] text-zinc-500">
+                <span>Try an example:</span>
                 <Link
                   href="/dashboard?sample=shopify"
-                  className="font-sans text-xs font-semibold text-[#111010] underline underline-offset-4 hover:text-[#FF6600]"
+                  className="rounded-full border border-white/[0.08] bg-[#16161A] px-3 py-1 text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
                 >
-                  Inspect full sample
+                  Shopify store
+                </Link>
+                <Link
+                  href="/dashboard?sample=saas"
+                  className="rounded-full border border-white/[0.08] bg-[#16161A] px-3 py-1 text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
+                >
+                  SaaS pricing page
+                </Link>
+                <Link
+                  href="/dashboard?url=https%3A%2F%2Fwww.context.dev"
+                  className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-emerald-300 transition-colors hover:bg-emerald-500/15"
+                >
+                  Live scan: context.dev
                 </Link>
               </div>
+            </HeroFadeIn>
+          </div>
 
-              <div className="grid grid-cols-1 divide-y divide-white/[0.08] md:grid-cols-2 md:divide-x md:divide-y-0">
-                <div className="bg-[#181615] p-5">
-                  <div className="flex items-center justify-between text-xs font-medium text-[#5CD19F]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Eye className="h-3.5 w-3.5" />
-                      Browser view (JS rendered)
+          {/* Instant Visual Comparison Window */}
+          <HeroFadeIn delay={0.22} yOffset={20} className="mx-auto mt-14 max-w-4xl">
+            <div className="surface-elevated overflow-hidden rounded-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/[0.07] bg-[#131317] px-4 py-3.5 sm:px-5">
+                <div className="flex min-w-0 items-center gap-2.5 text-[13px]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#FF6B2C]" />
+                  <span className="truncate font-code text-zinc-300">
+                    nordicbrew.example.com/products/kettle
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-3 text-[13px]">
+                  <span className="whitespace-nowrap font-code font-medium text-[#FF8F5C] tabular-nums">
+                    Score 34/100 · 61% hidden
+                  </span>
+                  <Link
+                    href="/dashboard?sample=shopify"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-medium text-white transition-colors hover:text-[#FF8F5C]"
+                  >
+                    Full report
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 divide-y divide-white/[0.07] md:grid-cols-2 md:divide-x md:divide-y-0">
+                {/* Browser Side */}
+                <div className="bg-[#151519] p-6 sm:p-7">
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="inline-flex items-center gap-2 font-medium text-emerald-300">
+                      <Eye className="h-4 w-4" />
+                      What shoppers see
                     </span>
-                    <span className="font-code tabular-nums">1,180 words</span>
+                    <span className="font-code text-[12px] text-zinc-400 tabular-nums">
+                      1,180 words
+                    </span>
                   </div>
-                  <div className="mt-3 space-y-1.5 font-code text-xs leading-relaxed text-white/85">
-                    <div>Precision Pour-Over Kettle — $168.00</div>
-                    <div className="text-[#5CD19F]">Status: In Stock — Ships within 24 hours</div>
-                    <div className="text-white/52">1200W PID · 3-Year Warranty · 4.9★ (412)</div>
+
+                  <div className="mt-5 space-y-3.5 rounded-xl border border-white/[0.06] bg-[#101013] p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[15px] font-medium text-white">
+                        Precision Pour-Over Kettle
+                      </span>
+                      <span className="font-code text-[14px] font-medium text-white tabular-nums">
+                        $168.00
+                      </span>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-2.5 py-1 text-[12px] font-medium text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      In Stock · Ships within 24 hours
+                    </div>
+                    <p className="text-[13px] leading-relaxed text-zinc-400">
+                      1200W PID temperature control · 3-Year Warranty · 4.9★ from 412 verified
+                      barista reviews.
+                    </p>
                   </div>
                 </div>
 
-                <div className="bg-[#211E1C] p-5">
-                  <div className="flex items-center justify-between text-xs font-medium text-[#FF8B3D]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Bot className="h-3.5 w-3.5" />
-                      OAI-SearchBot (raw HTML)
+                {/* AI Crawler Side */}
+                <div className="bg-[#171518] p-6 sm:p-7">
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="inline-flex items-center gap-2 font-medium text-[#FF8F5C]">
+                      <Bot className="h-4 w-4" />
+                      What AI crawlers read
                     </span>
-                    <span className="font-code tabular-nums">460 words (-61%)</span>
+                    <span className="font-code text-[12px] text-[#FF8F5C] tabular-nums">
+                      460 words (-61%)
+                    </span>
                   </div>
-                  <div className="mt-3 space-y-1.5 font-code text-xs leading-relaxed text-white/75">
-                    <div>Precision Pour-Over Kettle — $168.00</div>
-                    <div>
-                      <span className="rounded bg-[#FF6600]/22 px-1.5 py-0.5 font-medium text-[#FFA05C]">
-                        &lt;span class=&quot;price__badge-sold-out&quot;&gt;Sold out&lt;/span&gt;
+
+                  <div className="mt-5 space-y-3.5 rounded-xl border border-[#FF6B2C]/20 bg-[#101013] p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[15px] font-medium text-zinc-300">
+                        Precision Pour-Over Kettle
+                      </span>
+                      <span className="font-code text-[14px] text-zinc-400 tabular-nums">
+                        $168.00
                       </span>
                     </div>
-                    <div className="text-white/46">Loading specs... · Loading reviews...</div>
+                    <div className="rounded-lg bg-[#FF6B2C]/12 px-3 py-2 font-code text-[12px] text-[#FF9B6E] ring-1 ring-[#FF6B2C]/25">
+                      &lt;span class=&quot;price__badge-sold-out&quot;&gt;Sold out&lt;/span&gt;
+                    </div>
+                    <p className="font-code text-[12px] leading-relaxed text-zinc-500">
+                      Loading technical specs… · Loading reviews…
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
-          </ScrollParallax>
+          </HeroFadeIn>
         </div>
       </section>
 
-      {/* AI CRAWLER COVERAGE STRIP */}
-      <section className="py-12">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#1B1A19] px-6 py-7">
-            <p className="text-center text-sm text-white/56">
-              Checks live citation bots and model-training crawlers separately in every robots.txt
-              audit
+      {/* HOW IT WORKS — Clean 3-Step Interactive Switcher */}
+      <section
+        id="how-it-works"
+        className="scroll-mt-20 border-t border-white/[0.06] py-24 sm:py-32"
+      >
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <ScrollFadeIn className="max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+              Three steps from blind spots to working fixes.
+            </h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-zinc-400">
+              No tracking pixels or theme permissions needed. Paste any public link and inspect the
+              exact HTML crawlers receive.
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {CRAWLERS.map((bot, idx) => (
-                <div
-                  key={bot.name}
-                  className="rounded-md border border-white/[0.07] bg-[#151413] px-3.5 py-2.5"
-                >
-                  <div className="flex items-center gap-2 font-code text-xs text-white/90">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        idx < 3 ? "bg-[#34B37E]" : "bg-[#FF6600]"
-                      }`}
-                    />
-                    <span className="truncate">{bot.name}</span>
-                  </div>
-                  <div className="mt-1 text-[11px] text-white/46">{bot.role}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+          </ScrollFadeIn>
 
-      {/* INTERACTIVE PRODUCT WALKTHROUGH */}
-      <section id="how-it-works" className="scroll-mt-20 py-16 sm:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
-          <div className="max-w-2xl">
-            <WordReveal
-              as="h2"
-              text="Exact HTML evidence and copy-paste fixes, not vague prompt scores."
-              className="font-display text-3xl font-medium leading-[1.05] tracking-[-0.025em] text-white sm:text-[44px]"
-            />
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="space-y-2 lg:col-span-5">
-              {PRODUCT_PILLARS.map((pillar, idx) => {
-                const active = activePillar === idx;
+          <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-3 lg:col-span-5">
+              {STEPS.map((item, idx) => {
+                const active = activeStep === idx;
                 return (
                   <button
-                    key={pillar.id}
+                    key={item.id}
                     type="button"
-                    onClick={() => setActivePillar(idx)}
-                    className={`relative w-full cursor-pointer rounded-lg border p-5 text-left transition-colors ${
+                    onClick={() => setActiveStep(idx)}
+                    className={`relative w-full cursor-pointer rounded-2xl border p-5 text-left transition-all duration-200 ${
                       active
-                        ? "border-white/[0.16] bg-[#1D1B19]"
-                        : "border-white/[0.07] bg-transparent hover:border-white/[0.14] hover:bg-[#191716]"
+                        ? "border-white/[0.14] bg-[#16161A]"
+                        : "border-transparent bg-transparent hover:border-white/[0.07] hover:bg-[#131317]"
                     }`}
                   >
                     {active && (
                       <motion.span
-                        layoutId="pillar-top-bar"
-                        transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                        className="absolute top-0 right-4 left-4 h-[2px] bg-[#FF6600]"
+                        layoutId="landing-step-indicator"
+                        transition={SPRING_SNAPPY}
+                        className="absolute top-4 bottom-4 left-0 w-[3px] rounded-r-full bg-[#FF6B2C]"
                       />
                     )}
-                    <h3 className="font-display text-[19px] font-medium tracking-[-0.015em] text-white">
-                      {pillar.title}
-                    </h3>
-                    {active && (
-                      <motion.p
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        transition={{ duration: 0.25 }}
-                        className="mt-2 text-sm leading-relaxed text-white/64"
+                    <div className="flex items-baseline gap-3">
+                      <span
+                        className={`font-code text-[12px] font-medium ${
+                          active ? "text-[#FF8F5C]" : "text-zinc-500"
+                        }`}
                       >
-                        {pillar.summary}
-                      </motion.p>
-                    )}
+                        {item.step}
+                      </span>
+                      <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-white">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <p className="mt-2 pl-7 text-[14px] leading-relaxed text-zinc-400">
+                      {item.caption}
+                    </p>
                   </button>
                 );
               })}
             </div>
 
             <div className="lg:col-span-7">
-              <div className="grain-surface flex h-full flex-col justify-between overflow-hidden rounded-xl border border-white/[0.12] bg-[#1D1B19] p-6 sm:p-8">
-                <div>
+              <div className="surface-elevated overflow-hidden rounded-2xl">
+                <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#131317] px-5 py-3.5 text-[13px] text-zinc-400">
+                  <span className="font-code text-[12px]">{currentStep.previewLabel}</span>
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center gap-1 font-medium text-[#FF8F5C] hover:text-[#FFA57B]"
+                  >
+                    Try it live
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                <div className="min-h-[300px] p-6 sm:p-8">
                   <AnimatePresence mode="wait">
                     <motion.div
-                      key={currentPillar.id}
+                      key={currentStep.id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
                     >
-                      <h3 className="font-display text-2xl font-medium tracking-[-0.02em] text-white">
-                        {currentPillar.title}
-                      </h3>
-                      <p className="mt-2.5 text-[15px] leading-relaxed text-white/68">
-                        {currentPillar.summary}
-                      </p>
-
-                      <div className="mt-6 overflow-hidden rounded-lg border border-white/[0.1] bg-[#25221F]">
-                        <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5 font-code text-xs text-white/55">
-                          <span className="inline-flex items-center gap-2">
-                            <Terminal className="h-3.5 w-3.5 text-[#FF6600]" />
-                            {currentPillar.previewTitle}
-                          </span>
-                        </div>
-                        <div className="space-y-2 p-4 font-code text-xs leading-relaxed">
-                          {currentPillar.previewLines.map((line, i) => (
-                            <div
-                              key={i}
-                              className={
-                                line.kind === "bot"
-                                  ? "text-[#FF8B3D]"
-                                  : line.kind === "human"
-                                    ? "text-[#5CD19F]"
-                                    : "text-white/70"
-                              }
-                            >
-                              {line.text}
+                      {currentStep.previewType === "diff" && (
+                        <div className="space-y-6">
+                          <div>
+                            <div className="flex items-center justify-between text-[14px]">
+                              <span className="font-medium text-white">
+                                Browser (JavaScript rendered)
+                              </span>
+                              <span className="font-code text-emerald-300 tabular-nums">
+                                1,180 words
+                              </span>
                             </div>
-                          ))}
+                            <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: "100%" }}
+                                transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+                                className="h-full rounded-full bg-emerald-400"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center justify-between text-[14px]">
+                              <span className="font-medium text-white">
+                                AI Crawler (Raw non-JS HTML)
+                              </span>
+                              <span className="font-code text-[#FF8F5C] tabular-nums">
+                                460 words · 61% lost
+                              </span>
+                            </div>
+                            <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: "39%" }}
+                                transition={{ duration: 0.65, delay: 0.08, ease: EASE_OUT_EXPO }}
+                                className="h-full rounded-full bg-[#FF6B2C]"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+                            <div className="rounded-xl border border-white/[0.07] bg-[#101013] p-4">
+                              <div className="text-[12px] text-zinc-500">Missing from AI view</div>
+                              <div className="mt-1 text-[14px] font-medium text-white">
+                                Specs tab, warranty &amp; 412 reviews
+                              </div>
+                            </div>
+                            <div className="rounded-xl border border-white/[0.07] bg-[#101013] p-4">
+                              <div className="text-[12px] text-zinc-500">Platform detected</div>
+                              <div className="mt-1 text-[14px] font-medium text-white">
+                                Shopify Dawn storefront
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      )}
+
+                      {currentStep.previewType === "leak" && (
+                        <div className="space-y-4">
+                          <div className="rounded-xl border border-[#FF6B2C]/25 bg-[#FF6B2C]/[0.06] p-4">
+                            <div className="text-[12px] font-medium text-[#FF8F5C]">
+                              Before — Hidden via CSS, still read by bots
+                            </div>
+                            <pre className="mt-2 overflow-x-auto font-code text-[13px] leading-relaxed text-zinc-200">
+                              {`<span class="badge price__badge-sold-out">\n  Sold out\n</span>`}
+                            </pre>
+                          </div>
+
+                          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4">
+                            <div className="text-[12px] font-medium text-emerald-300">
+                              After — Server-side Liquid guard
+                            </div>
+                            <pre className="mt-2 overflow-x-auto font-code text-[13px] leading-relaxed text-zinc-200">
+                              {`{%- unless product.available -%}\n  <span class="badge price__badge-sold-out">Sold out</span>\n{%- endunless -%}`}
+                            </pre>
+                          </div>
+                        </div>
+                      )}
+
+                      {currentStep.previewType === "kit" && (
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {[
+                            {
+                              icon: FileCode2,
+                              name: "snippets/price.liquid",
+                              desc: "Removes false Sold out markup",
+                            },
+                            {
+                              icon: ShieldCheck,
+                              name: "robots.txt",
+                              desc: "Allows live search, controls training",
+                            },
+                            {
+                              icon: Code2,
+                              name: "public/llms.txt",
+                              desc: "Clean product & pricing summary",
+                            },
+                            {
+                              icon: Sparkles,
+                              name: "schema-jsonld.html",
+                              desc: "Structured Product & Offer data",
+                            },
+                          ].map((file) => {
+                            const Icon = file.icon;
+                            return (
+                              <div
+                                key={file.name}
+                                className="rounded-xl border border-white/[0.07] bg-[#101013] p-4"
+                              >
+                                <div className="flex items-center gap-2 font-code text-[13px] font-medium text-white">
+                                  <Icon className="h-4 w-4 text-[#FF8F5C]" />
+                                  {file.name}
+                                </div>
+                                <p className="mt-1.5 text-[13px] text-zinc-400">{file.desc}</p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </motion.div>
                   </AnimatePresence>
                 </div>
-
-                <div className="mt-8 flex items-center justify-between border-t border-white/[0.08] pt-5 text-sm">
-                  <span className="text-white/50">
-                    Works on Shopify, Next.js, Webflow, WordPress, and custom stacks
-                  </span>
-                  <Link
-                    href="/dashboard"
-                    className="shrink-0 font-medium text-[#FF6600] hover:text-[#FF8B3D]"
-                  >
-                    Open dashboard
-                  </Link>
-                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ASYMMETRIC EVIDENCE SPREAD (Taste Skill: focal card beside stacked facts, no equal trio) */}
-      <section className="grain-surface border-y border-white/[0.08] bg-[#1B1A19] py-20 sm:py-28">
-        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-10">
-          <div className="max-w-xl">
-            <WordReveal
-              as="h2"
-              text="Three technical leaks quietly hiding stores from AI buyers."
-              className="font-display text-3xl font-medium leading-[1.06] tracking-[-0.025em] text-white sm:text-[42px]"
-            />
-          </div>
+      {/* GENERATED FIX KIT PREVIEW */}
+      <section id="fix-kit" className="scroll-mt-20 border-t border-white/[0.06] py-24 sm:py-32">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <ScrollFadeIn className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+              Ready-to-paste code, not vague checklists.
+            </h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-zinc-400">
+              Every audit outputs clean files tailored to your URL so you can copy, paste, and
+              verify in minutes.
+            </p>
+          </ScrollFadeIn>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Dominant Focal Evidence Card (7 cols) */}
-            <ScrollFadeIn className="flex flex-col justify-between rounded-xl border border-white/[0.12] bg-[#1D1B19] p-8 lg:col-span-7">
-              <div>
-                <span className="text-sm font-medium text-white/54">
-                  Sample Shopify Dawn product audit
-                </span>
-                <div className="font-display mt-5 tabular-nums text-6xl font-medium tracking-[-0.03em] text-[#FF6600] sm:text-7xl">
-                  61%
+          <ScrollFadeIn delay={0.08} className="mx-auto mt-10 max-w-4xl">
+            <div className="surface-elevated overflow-hidden rounded-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-[#131317] px-4 py-3 sm:px-5">
+                <div className="flex flex-wrap items-center gap-1">
+                  {CODE_TABS.map((tab) => {
+                    const active = activeCodeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveCodeTab(tab.id)}
+                        className={`relative cursor-pointer rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                          active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="landing-code-tab"
+                            transition={SPRING_SNAPPY}
+                            className="absolute inset-0 rounded-lg bg-white/[0.09]"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <h3 className="font-display mt-3 text-2xl font-medium tracking-[-0.02em] text-white">
-                  Visible page copy missing from raw non-JS HTML
-                </h3>
-                <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/66">
-                  In our sample storefront comparison, browsers render 1,180 words of specs,
-                  warranty terms, and customer reviews while raw OAI-SearchBot HTML returns only
-                  460 words.
-                </p>
-              </div>
-              <div className="mt-8 border-t border-white/[0.08] pt-4 font-code text-xs text-white/48">
-                Measured by comparing Context.dev rendered Markdown against raw HTTP HTML
-              </div>
-            </ScrollFadeIn>
 
-            {/* Stacked Secondary Findings (5 cols) */}
-            <div className="flex flex-col gap-6 lg:col-span-5">
-              <ScrollFadeIn
-                delay={0.08}
-                className="flex-1 rounded-xl border border-[#4B55E8]/45 bg-[#191B2D] p-7"
-              >
-                <div className="font-display text-3xl font-medium tracking-[-0.02em] text-white">
-                  Hidden &ldquo;Sold out&rdquo; HTML
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-white/75">
-                  CSS-hidden badge nodes stay in raw Shopify markup, leading non-JS shopping
-                  crawlers to mark in-stock items unavailable. One server-side Liquid guard removes
-                  it cleanly.
-                </p>
-              </ScrollFadeIn>
-
-              <ScrollFadeIn
-                delay={0.14}
-                className="flex-1 rounded-xl border border-white/[0.12] bg-[#1D1B19] p-7"
-              >
-                <div className="font-display text-3xl font-medium tracking-[-0.02em] text-[#5CD19F]">
-                  5-file fix kit export
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-white/66">
-                  Every scan generates tailored Liquid, robots.txt, /llms.txt, JSON-LD, and a
-                  client-ready outreach email you can copy or export as a .zip bundle.
-                </p>
-              </ScrollFadeIn>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FRAMED LIGHT-FOG PATCH CODE SHOWCASE */}
-      <section id="patch-kit" className="grain-surface scroll-mt-20 bg-[#1F1E1C] py-20 sm:py-28">
-        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-10">
-          <div className="mx-auto max-w-4xl rounded-xl bg-[#EAEAE6] p-5 text-[#111010] shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:p-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <WordReveal
-                  as="h2"
-                  tone="dark"
-                  text="Ship exact fixes instead of writing tickets."
-                  className="font-display text-3xl font-medium tracking-[-0.025em] text-[#111010] sm:text-[38px]"
-                />
-                <p className="mt-1.5 text-sm text-[#111010]/68">
-                  Sample patch output generated from the NordicBrew Shopify Dawn audit.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {CODE_TABS.map((tab) => {
-                  const active = activeCodeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveCodeTab(tab.id)}
-                      className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                        active
-                          ? "bg-[#111010] text-white"
-                          : "bg-black/[0.07] text-[#111010]/72 hover:bg-black/[0.13] hover:text-[#111010]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="mt-5 overflow-hidden rounded-lg bg-[#25221F] text-white">
-              <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5 font-code text-xs text-white/58">
-                <span className="inline-flex items-center gap-2">
-                  <Code2 className="h-3.5 w-3.5 text-[#FF6600]" />
-                  {currentCode.filename}
-                </span>
                 <button
                   type="button"
                   onClick={() => void handleCopySnippet()}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-white/[0.12] bg-[#1D1B19] px-2.5 py-1 text-xs text-white/85 hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#1C1C22] px-3 py-1.5 text-[12px] font-medium text-zinc-200 transition-colors hover:border-white/20 hover:text-white active:scale-[0.98]"
                 >
                   {copiedCode ? (
                     <>
-                      <Check className="h-3 w-3 text-[#5CD19F]" />
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
                       Copied
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3 w-3" />
-                      Copy file
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy snippet
                     </>
                   )}
                 </button>
               </div>
-              <pre className="code-scroll max-h-80 overflow-auto p-5 font-code text-[13px] leading-relaxed text-white/90">
-                {currentCode.code}
-              </pre>
+
+              <div className="border-b border-white/[0.06] bg-[#111114] px-5 py-2 font-code text-[12px] text-zinc-500">
+                {currentCode.filename}
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.pre
+                  key={currentCode.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                  className="code-scroll max-h-80 overflow-auto bg-[#101013] p-6 font-code text-[13px] leading-[1.7] text-zinc-200"
+                >
+                  {currentCode.code}
+                </motion.pre>
+              </AnimatePresence>
             </div>
-          </div>
+          </ScrollFadeIn>
+        </div>
+      </section>
+
+      {/* CRAWLER COVERAGE — Simple Two-Group Split */}
+      <section className="border-t border-white/[0.06] py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <ScrollFadeIn className="mx-auto max-w-2xl text-center">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">
+              Separate live AI search from model training.
+            </h2>
+            <p className="mt-2.5 text-[15px] leading-relaxed text-zinc-400">
+              Blocking training crawlers often blocks ChatGPT Search and Perplexity by accident. We
+              check all six bots individually.
+            </p>
+          </ScrollFadeIn>
+
+          <StaggerGroup className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-2">
+            <StaggerItem className="surface-card rounded-2xl p-6">
+              <div className="flex items-center gap-2 text-[13px] font-medium text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                Live search &amp; citations (recommended open)
+              </div>
+              <div className="mt-4 space-y-2.5">
+                {LIVE_SEARCH_BOTS.map((bot) => (
+                  <div
+                    key={bot.name}
+                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#101013] px-4 py-2.5 text-[13px]"
+                  >
+                    <span className="font-code font-medium text-white">{bot.name}</span>
+                    <span className="text-zinc-400">{bot.label}</span>
+                  </div>
+                ))}
+              </div>
+            </StaggerItem>
+
+            <StaggerItem className="surface-card rounded-2xl p-6">
+              <div className="flex items-center gap-2 text-[13px] font-medium text-zinc-300">
+                <span className="h-2 w-2 rounded-full bg-[#FF6B2C]" />
+                Model training crawlers (optional control)
+              </div>
+              <div className="mt-4 space-y-2.5">
+                {TRAINING_BOTS.map((bot) => (
+                  <div
+                    key={bot.name}
+                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#101013] px-4 py-2.5 text-[13px]"
+                  >
+                    <span className="font-code font-medium text-white">{bot.name}</span>
+                    <span className="text-zinc-400">{bot.label}</span>
+                  </div>
+                ))}
+              </div>
+            </StaggerItem>
+          </StaggerGroup>
         </div>
       </section>
 
       {/* PRICING */}
-      <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
+      <section className="border-t border-white/[0.06] py-24 sm:py-32">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <PricingSection
             onSelectTier={(tier) => void handleCheckout(tier)}
             loadingTier={loadingTier}
@@ -679,68 +737,48 @@ export function LandingExperience() {
         </div>
       </section>
 
-      {/* LIGHT-FOG FINAL CTA */}
-      <section className="pb-20 pt-4">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
-          <div className="rounded-xl bg-[#EAEAE6] p-8 text-[#111010] sm:p-14">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <WordReveal
-                  as="h2"
-                  tone="dark"
-                  text="Audit your first URL in the observatory."
-                  className="font-display text-3xl font-medium leading-[1.02] tracking-[-0.025em] text-[#111010] sm:text-[48px]"
-                />
-                <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-[#111010]/72">
-                  Run free live comparisons right inside the CrawlMirror dashboard, inspect raw
-                  HTML evidence, and unlock fix kits only when you need the export.
-                </p>
-                <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/dashboard"
-                    className="inline-flex items-center rounded-md bg-[#111010] px-5 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#25221F]"
-                  >
-                    Open dashboard
-                  </Link>
-                  <Link
-                    href="/agency"
-                    className="inline-flex items-center rounded-md border border-black/20 bg-white/75 px-5 py-3 text-[14px] font-medium text-[#111010] transition-colors hover:bg-white"
-                  >
-                    Open agency studio
-                  </Link>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5">
-                <div className="rounded-lg border border-black/15 bg-[#1D1B19] p-5 text-white">
-                  <div className="flex items-center justify-between border-b border-white/[0.08] pb-3 text-xs text-white/58">
-                    <span className="font-medium text-white">Audit workflow</span>
-                    <span className="font-code text-[#5CD19F]">Context.dev live</span>
-                  </div>
-                  <ol className="mt-4 space-y-2.5 text-sm text-white/82">
-                    <li>1. Paste any public store or pricing URL</li>
-                    <li>2. Compare JS-rendered copy vs. raw AI bot HTML</li>
-                    <li>3. Export the 5-file .zip patch kit or client PDF</li>
-                  </ol>
-                </div>
-              </div>
+      {/* QUIET CLOSING CTA */}
+      <section className="border-t border-white/[0.06] py-24">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
+          <ScrollFadeIn>
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+              Check your first page in 10 seconds.
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-zinc-400">
+              No credit card or account required to run a live scan. Open the dashboard and paste
+              any URL.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B2C] px-6 py-3 text-[14px] font-semibold text-[#0C0C0E] transition-all duration-150 hover:bg-[#FF7E47] active:scale-[0.985]"
+              >
+                Open dashboard
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/agency"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#16161A] px-6 py-3 text-[14px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
+              >
+                Agency studio
+              </Link>
             </div>
-          </div>
+          </ScrollFadeIn>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-white/[0.09] py-10">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-5 text-sm text-white/52 sm:px-10">
-          <div>CrawlMirror — Built with Next.js, Convex, Better Auth, and Context.dev</div>
+      {/* MINIMAL FOOTER */}
+      <footer className="border-t border-white/[0.07] py-10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-[13px] text-zinc-500 sm:px-8">
+          <span>CrawlMirror · AI-crawler visibility checks &amp; fix kits</span>
           <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="hover:text-white">
+            <Link href="/dashboard" className="transition-colors hover:text-zinc-200">
               Dashboard
             </Link>
-            <Link href="/agency" className="hover:text-white">
-              Agency studio
+            <Link href="/agency" className="transition-colors hover:text-zinc-200">
+              Agency
             </Link>
-            <Link href="/auth" className="hover:text-white">
+            <Link href="/auth" className="transition-colors hover:text-zinc-200">
               Sign in
             </Link>
           </div>

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
+  ArrowRight,
   Bot,
   CheckCircle2,
+  ChevronDown,
   Code2,
   Eye,
   FileText,
@@ -17,45 +19,46 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
+import { EASE_OUT_EXPO, SPRING_SNAPPY } from "./ScrollReveal";
 import type { AuditFinding, ScanReport } from "@/lib/types";
 
-function scoreColor(score: number): string {
-  if (score >= 80) return "text-[#5CD19F]";
-  if (score >= 55) return "text-[#E09F3E]";
-  return "text-[#FF6600]";
-}
+type ReportTab = "summary" | "diff" | "bots";
 
-function scoreBarBg(score: number): string {
-  if (score >= 80) return "bg-[#34B37E]";
-  if (score >= 55) return "bg-[#E09F3E]";
-  return "bg-[#FF6600]";
+function scoreInfo(score: number): { color: string; bar: string; label: string } {
+  if (score >= 80) {
+    return { color: "text-emerald-300", bar: "bg-emerald-400", label: "Healthy" };
+  }
+  if (score >= 55) {
+    return { color: "text-amber-300", bar: "bg-amber-400", label: "Fair" };
+  }
+  return { color: "text-[#FF8F5C]", bar: "bg-[#FF6B2C]", label: "Needs attention" };
 }
 
 function severityStyles(severity: AuditFinding["severity"]) {
   switch (severity) {
     case "critical":
       return {
-        badge: "border-[#FF6600]/35 bg-[#FF6600]/12 text-[#FF8B3D]",
-        border: "border-l-[#FF6600]",
+        badge: "bg-[#FF6B2C]/14 text-[#FF9B6E] ring-1 ring-[#FF6B2C]/28",
+        dot: "bg-[#FF6B2C]",
         label: "Critical",
       };
     case "high":
       return {
-        badge: "border-[#E09F3E]/35 bg-[#E09F3E]/12 text-[#EBB866]",
-        border: "border-l-[#E09F3E]",
+        badge: "bg-amber-400/12 text-amber-300 ring-1 ring-amber-400/25",
+        dot: "bg-amber-400",
         label: "High",
       };
     case "medium":
       return {
-        badge: "border-[#4B55E8]/45 bg-[#4B55E8]/16 text-[#A3AAFF]",
-        border: "border-l-[#4B55E8]",
+        badge: "bg-sky-400/12 text-sky-300 ring-1 ring-sky-400/25",
+        dot: "bg-sky-400",
         label: "Medium",
       };
     case "pass":
       return {
-        badge: "border-[#34B37E]/35 bg-[#34B37E]/12 text-[#5CD19F]",
-        border: "border-l-[#34B37E]",
-        label: "Pass",
+        badge: "bg-emerald-500/12 text-emerald-300 ring-1 ring-emerald-500/25",
+        dot: "bg-emerald-400",
+        label: "Passed",
       };
   }
 }
@@ -71,24 +74,41 @@ function platformLabel(platform: ScanReport["platform"]): string {
     case "webflow":
       return "Webflow";
     default:
-      return "Custom stack";
+      return "Web";
   }
 }
 
 export function ScanResultDashboard({
   report,
   onOpenWhiteLabel,
+  onOpenFixKit,
 }: {
   report: ScanReport;
   onOpenWhiteLabel: () => void;
+  onOpenFixKit?: () => void;
 }) {
+  const [activeTab, setActiveTab] = useState<ReportTab>("summary");
   const [highlightSoldOut, setHighlightSoldOut] = useState(true);
+  const [expandedFindingIds, setExpandedFindingIds] = useState<string[]>(() => {
+    const firstUrgent = report.findings.find(
+      (f) => f.severity === "critical" || f.severity === "high"
+    );
+    return firstUrgent ? [firstUrgent.id] : [];
+  });
 
   const criticalCount = report.findings.filter((f) => f.severity === "critical").length;
-  const highCount = report.findings.filter((f) => f.severity === "high").length;
+  const nonPassCount = report.findings.filter((f) => f.severity !== "pass").length;
   const blockedLiveBots = report.robotsRules.filter(
     (r) => r.purpose === "live_search" && r.status === "blocked"
   ).length;
+
+  const score = scoreInfo(report.aiReadabilityScore);
+
+  const toggleFinding = (id: string) => {
+    setExpandedFindingIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const renderRawBotPreview = () => {
     const text =
@@ -102,7 +122,7 @@ export function ScanResultDashboard({
         return (
           <mark
             key={idx}
-            className="rounded bg-[#FF6600]/24 px-1 py-0.5 font-medium text-[#FFA05C]"
+            className="rounded bg-[#FF6B2C]/22 px-1 py-0.5 font-medium text-[#FF9B6E]"
           >
             {segment}
           </mark>
@@ -112,418 +132,567 @@ export function ScanResultDashboard({
     });
   };
 
+  const subTabs: Array<{ id: ReportTab; label: string; count?: string }> = [
+    {
+      id: "summary",
+      label: "Summary & issues",
+      count: `${nonPassCount}`,
+    },
+    {
+      id: "diff",
+      label: "Side-by-side diff",
+      count: `${report.contentLossPercent}% gap`,
+    },
+    {
+      id: "bots",
+      label: "Bots & schema",
+      count: `${report.robotsRules.length} bots`,
+    },
+  ];
+
   return (
     <motion.section
       key={report.id}
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
       className="space-y-6"
     >
-      {/* Executive Telemetry Card */}
-      <div className="overflow-hidden rounded-lg border border-white/[0.12] bg-[#1D1B19]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] bg-[#181615] px-5 py-4">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-white/62">
-              <span className="inline-flex items-center gap-1.5 rounded border border-white/[0.1] bg-[#25221F] px-2 py-0.5 text-white/82">
-                <Globe className="h-3 w-3 text-[#FF6600]" />
+      {/* Top Report Overview Card */}
+      <div className="surface-card overflow-hidden rounded-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] px-5 py-5 sm:px-6">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-0.5 font-medium text-zinc-200">
+                <Globe className="h-3 w-3 text-[#FF8F5C]" />
                 {platformLabel(report.platform)}
               </span>
-              <span className="rounded border border-white/[0.08] bg-[#1D1B19] px-2 py-0.5">
-                {report.scanMode === "live_api"
-                  ? "Context.dev Pro API"
-                  : report.scanMode === "live_keyless"
-                    ? "Context.dev live render"
-                    : "Direct HTML fallback"}
-              </span>
               {report.shopifySoldOutLeak && (
-                <span className="inline-flex items-center gap-1 rounded border border-[#FF6600]/40 bg-[#FF6600]/14 px-2 py-0.5 font-medium text-[#FF8B3D]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6B2C]/14 px-2.5 py-0.5 font-medium text-[#FF9B6E] ring-1 ring-[#FF6B2C]/28">
                   <ShieldAlert className="h-3 w-3" />
-                  Shopify &ldquo;Sold out&rdquo; leak
+                  Hidden &ldquo;Sold out&rdquo; tag found
                 </span>
               )}
             </div>
-            <h2 className="font-display truncate text-2xl font-medium tracking-[-0.02em] text-white">
+            <h2 className="break-words text-xl font-semibold tracking-[-0.025em] text-white sm:text-2xl">
               {report.domain}
             </h2>
-            <p className="truncate font-code text-xs text-white/48">{report.targetUrl}</p>
+            <p className="block max-w-full truncate font-code text-[12px] text-zinc-500">
+              {report.targetUrl}
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenWhiteLabel}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#EAEAE6] px-3.5 py-2 text-[13px] font-medium text-[#111010] transition-colors hover:bg-white"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            Export client PDF
-          </button>
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenWhiteLabel}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/[0.11] bg-[#1C1C22] px-3.5 py-2 text-[13px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white active:scale-[0.98]"
+            >
+              <Printer className="h-3.5 w-3.5 text-zinc-400" />
+              Client PDF
+            </button>
+            {onOpenFixKit && (
+              <button
+                type="button"
+                onClick={onOpenFixKit}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FF6B2C] px-4 py-2 text-[13px] font-semibold text-[#0C0C0E] transition-all hover:bg-[#FF7E47] active:scale-[0.98]"
+              >
+                Get fix kit
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* 4 Key Telemetry Cells */}
-        <div className="grid grid-cols-2 divide-y divide-white/[0.08] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          <div className="p-5">
-            <div className="text-xs font-medium text-white/54">AI readability score</div>
-            <div className="mt-2 flex items-baseline gap-1.5">
+        {/* 3 Clear, Human-Readable Metrics */}
+        <div className="grid grid-cols-1 divide-y divide-white/[0.07] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="p-6">
+            <div className="flex items-center justify-between text-[13px] text-zinc-400">
+              <span>AI readability</span>
+              <span className={`font-medium ${score.color}`}>{score.label}</span>
+            </div>
+            <div className="mt-2.5 flex items-baseline gap-1.5">
               <span
-                className={`font-display tabular-nums text-4xl font-medium tracking-[-0.03em] ${scoreColor(
-                  report.aiReadabilityScore
-                )}`}
+                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.03em] ${score.color}`}
               >
                 {report.aiReadabilityScore}
               </span>
-              <span className="font-code text-xs text-white/42">/100</span>
+              <span className="font-code text-[13px] text-zinc-500">/100</span>
             </div>
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+            <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${report.aiReadabilityScore}%` }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                className={`h-full rounded-full ${scoreBarBg(report.aiReadabilityScore)}`}
+                transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+                className={`h-full rounded-full ${score.bar}`}
               />
             </div>
           </div>
 
-          <div className="p-5">
-            <div className="text-xs font-medium text-white/54">Non-JS blindness gap</div>
-            <div className="mt-2 flex items-baseline gap-1.5">
+          <div className="p-6">
+            <div className="text-[13px] text-zinc-400">Hidden from AI bots</div>
+            <div className="mt-2.5 flex items-baseline gap-2">
               <span
-                className={`font-display tabular-nums text-4xl font-medium tracking-[-0.03em] ${
+                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.03em] ${
                   report.contentLossPercent >= 35
-                    ? "text-[#FF6600]"
+                    ? "text-[#FF8F5C]"
                     : report.contentLossPercent >= 15
-                      ? "text-[#E09F3E]"
-                      : "text-[#5CD19F]"
+                      ? "text-amber-300"
+                      : "text-emerald-300"
                 }`}
               >
                 {report.contentLossPercent}%
               </span>
-              <span className="text-xs text-white/48">missing</span>
+              <span className="text-[13px] text-zinc-500">of page text</span>
             </div>
-            <p className="mt-2 font-code text-xs text-white/56 tabular-nums">
-              {report.humanWordCount.toLocaleString()} browser ·{" "}
-              {report.rawBotWordCount.toLocaleString()} raw bot words
+            <p className="mt-3 text-[13px] text-zinc-400 tabular-nums">
+              {report.rawBotWordCount.toLocaleString()} of{" "}
+              {report.humanWordCount.toLocaleString()} words visible without JS
             </p>
           </div>
 
-          <div className="p-5">
-            <div className="text-xs font-medium text-white/54">Critical &amp; high issues</div>
-            <div className="mt-2 flex items-baseline gap-2">
+          <div className="p-6">
+            <div className="text-[13px] text-zinc-400">Issues to fix</div>
+            <div className="mt-2.5 flex items-baseline gap-2">
               <span
-                className={`font-display tabular-nums text-4xl font-medium tracking-[-0.03em] ${
-                  criticalCount > 0 ? "text-[#FF6600]" : "text-[#5CD19F]"
+                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.03em] ${
+                  criticalCount > 0 ? "text-[#FF8F5C]" : "text-emerald-300"
                 }`}
               >
-                {criticalCount + highCount}
+                {nonPassCount}
               </span>
-              <span className="text-xs text-white/48">({criticalCount} critical)</span>
+              <span className="text-[13px] text-zinc-500">
+                {criticalCount > 0 ? `${criticalCount} critical` : "critical"}
+              </span>
             </div>
-            <p className="mt-2 text-xs text-white/56">
+            <p className="mt-3 text-[13px] text-zinc-400">
               {blockedLiveBots > 0
                 ? `${blockedLiveBots} live AI search bot${blockedLiveBots > 1 ? "s" : ""} blocked`
-                : "Live AI search bots allowed"}
+                : report.llmsTxtFound
+                  ? "Live bots allowed · /llms.txt found"
+                  : "Live bots allowed · /llms.txt missing"}
             </p>
-          </div>
-
-          <div className="p-5">
-            <div className="text-xs font-medium text-white/54">Discovery checks</div>
-            <div className="mt-2.5 space-y-1.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-code text-white/52">/llms.txt</span>
-                <span
-                  className={`font-code ${report.llmsTxtFound ? "text-[#5CD19F]" : "text-[#FF8B3D]"}`}
-                >
-                  {report.llmsTxtFound ? "200 OK" : "404 missing"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-white/52">Linked PDFs</span>
-                <span
-                  className={`font-code tabular-nums ${
-                    report.pdfTraps.length > 0 ? "text-[#E09F3E]" : "text-[#5CD19F]"
-                  }`}
-                >
-                  {report.pdfTraps.length} found
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-white/52">JSON-LD</span>
-                <span className="font-code tabular-nums text-white/85">
-                  {report.schemaTypesFound.length} types
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Shopify Dawn Sold-Out HTML Leak Spotlight */}
-      {report.shopifySoldOutLeak && (
-        <div className="rounded-lg border border-[#FF6600]/40 bg-[#271810] p-5">
-          <div className="flex items-start gap-3.5">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#FF6600] text-[#111010]">
-              <AlertTriangle className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-display text-lg font-medium tracking-[-0.015em] text-white">
-                Shopify Dawn hidden &ldquo;Sold out&rdquo; HTML leak
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-white/75">
-                Browsers show this product <strong>In Stock</strong>, but raw HTML outputs
-                CSS-hidden <code className="font-code text-[#FFA05C]">Sold out</code> markup.
-                Non-JS AI shopping crawlers ignore CSS and read the item as unavailable.
-              </p>
-
-              {report.shopifySoldOutSnippets.length > 0 && (
-                <div className="mt-3.5 space-y-2 rounded-md border border-[#FF6600]/28 bg-[#19120E] p-3">
-                  <div className="text-xs font-medium text-white/56">
-                    Raw HTML nodes returned to OAI-SearchBot and PerplexityBot
-                  </div>
-                  {report.shopifySoldOutSnippets.map((snippet, idx) => (
-                    <pre
-                      key={idx}
-                      className="code-scroll overflow-x-auto rounded bg-[#25221F] px-3 py-2 font-code text-xs text-[#FF8B3D]"
-                    >
-                      {snippet}
-                    </pre>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Split-Screen Mirror Diff */}
-      <div className="overflow-hidden rounded-lg border border-white/[0.12] bg-[#1D1B19]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#181615] px-5 py-3.5">
-          <div>
-            <h3 className="font-display text-base font-medium tracking-[-0.015em] text-white">
-              Browser vs. non-JS AI crawler diff
-            </h3>
-            <p className="text-xs text-white/52">
-              Left: JS-rendered view via Context.dev · Right: Raw text received by OAI-SearchBot
-            </p>
-          </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-white/68">
-            <input
-              type="checkbox"
-              checked={highlightSoldOut}
-              onChange={(e) => setHighlightSoldOut(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-white/20 accent-[#FF6600]"
-            />
-            Highlight leak tokens
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 divide-y divide-white/[0.08] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#18211C] px-4 py-2.5 text-xs font-medium text-[#5CD19F]">
-              <span className="inline-flex items-center gap-2">
-                <Eye className="h-3.5 w-3.5" />
-                Browser view (JS rendered)
-              </span>
-              <span className="font-code tabular-nums">
-                {report.humanWordCount.toLocaleString()} words
-              </span>
-            </div>
-            <pre className="code-scroll h-80 overflow-y-auto whitespace-pre-wrap break-words bg-[#181615] p-4 font-code text-xs leading-relaxed text-white/85">
-              {report.renderedMarkdownPreview || "(Rendered content empty)"}
-            </pre>
-          </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#261913] px-4 py-2.5 text-xs font-medium text-[#FF8B3D]">
-              <span className="inline-flex items-center gap-2">
-                <Bot className="h-3.5 w-3.5" />
-                Non-JS AI bot (OAI-SearchBot)
-              </span>
-              <span className="font-code tabular-nums">
-                {report.rawBotWordCount.toLocaleString()} words ({report.contentLossPercent}% loss)
-              </span>
-            </div>
-            <pre className="code-scroll h-80 overflow-y-auto whitespace-pre-wrap break-words bg-[#1F1C1A] p-4 font-code text-xs leading-relaxed text-white/76">
-              {renderRawBotPreview()}
-            </pre>
-          </div>
+      {/* Focused Sub-Navigation Tabs */}
+      <div className="code-scroll max-w-full overflow-x-auto pb-1">
+        <div
+          role="tablist"
+          aria-label="Audit report views"
+          className="inline-flex min-w-max rounded-xl border border-white/[0.08] bg-[#131317] p-1"
+        >
+          {subTabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-[13px] font-medium transition-colors ${
+                  active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="report-subtab-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-lg bg-[#222229]"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+                {tab.count && (
+                  <span
+                    className={`relative z-10 font-code text-[11px] ${
+                      active ? "text-zinc-300" : "text-zinc-500"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Prioritized Findings + Technical Telemetry Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-3 lg:col-span-7">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-lg font-medium tracking-[-0.02em] text-white">
-              Prioritized findings
-            </h3>
-            <span className="text-xs text-white/48 tabular-nums">
-              {report.findings.length} checks run
-            </span>
-          </div>
+      {/* Active Sub-Tab View */}
+      <AnimatePresence mode="wait">
+        {activeTab === "summary" && (
+          <motion.div
+            key="tab-summary"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            className="space-y-5"
+          >
+            {/* Shopify Sold-Out Callout (if detected) */}
+            {report.shopifySoldOutLeak && (
+              <div className="rounded-2xl border border-[#FF6B2C]/30 bg-[#FF6B2C]/[0.07] p-5 sm:p-6">
+                <div className="flex items-start gap-3.5">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF6B2C] text-[#0C0C0E]">
+                    <AlertTriangle className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[16px] font-semibold text-white">
+                      Your store tells AI bots this item is &ldquo;Sold out&rdquo;
+                    </h3>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-zinc-300">
+                      Shoppers see the product as <strong>In Stock</strong>, but your theme prints
+                      hidden <code className="font-code text-[#FF9B6E]">Sold out</code> HTML that
+                      non-JS shopping bots read literally.
+                    </p>
 
-          <div className="space-y-3">
-            {report.findings.map((finding) => {
-              const style = severityStyles(finding.severity);
-              return (
-                <article
-                  key={finding.id}
-                  className={`rounded-lg border border-white/[0.1] border-l-[3px] ${style.border} bg-[#1D1B19] p-4`}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h4 className="text-[15px] font-medium text-white">{finding.title}</h4>
-                    <span
-                      className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium ${style.badge}`}
-                    >
-                      {style.label}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-white/68">
-                    {finding.summary}
-                  </p>
-                  <div className="mt-3 rounded border border-white/[0.06] bg-[#25221F] px-3 py-2 font-code text-xs text-white/82">
-                    <span className="text-[#FF6600]">Evidence: </span>
-                    {finding.evidence}
-                  </div>
-                  <div className="mt-3 grid grid-cols-1 gap-2.5 border-t border-white/[0.07] pt-3 text-xs sm:grid-cols-2">
-                    <div>
-                      <span className="font-medium text-white/50">Commercial impact</span>
-                      <p className="mt-0.5 leading-relaxed text-white/72">{finding.revenueImpact}</p>
-                    </div>
-                    <div>
-                      <span className="font-medium text-[#5CD19F]">Recommended fix</span>
-                      <p className="mt-0.5 leading-relaxed text-white/82">{finding.fixSummary}</p>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right Telemetry Stack */}
-        <div className="space-y-4 lg:col-span-5">
-          <div className="overflow-hidden rounded-lg border border-white/[0.12] bg-[#1D1B19]">
-            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#181615] px-4 py-3">
-              <div className="flex items-center gap-2 text-sm font-medium text-white">
-                <ShieldCheck className="h-4 w-4 text-[#FF6600]" />
-                robots.txt bot matrix
-              </div>
-              <span className="text-xs text-white/48">
-                {report.robotsTxtFound ? "File found" : "Missing"}
-              </span>
-            </div>
-            <div className="divide-y divide-white/[0.06]">
-              {report.robotsRules.map((rule) => (
-                <div
-                  key={rule.bot}
-                  className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-code font-medium text-white">{rule.bot}</span>
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[11px] ${
-                          rule.purpose === "live_search"
-                            ? "bg-[#4B55E8]/20 text-[#A8B0FF]"
-                            : "bg-white/[0.07] text-white/56"
-                        }`}
-                      >
-                        {rule.purpose === "live_search" ? "Live search" : "Training"}
-                      </span>
-                    </div>
-                    <div className="truncate text-[11px] text-white/48">{rule.owner}</div>
-                  </div>
-                  <div className="shrink-0">
-                    {rule.status === "blocked" ? (
-                      <span className="inline-flex items-center gap-1 rounded border border-[#FF6600]/38 bg-[#FF6600]/14 px-2 py-0.5 text-xs font-medium text-[#FF8B3D]">
-                        <XCircle className="h-3 w-3" />
-                        Blocked
-                      </span>
-                    ) : rule.status === "allowed" ? (
-                      <span className="inline-flex items-center gap-1 rounded border border-[#34B37E]/35 bg-[#34B37E]/12 px-2 py-0.5 text-xs font-medium text-[#5CD19F]">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Allowed
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded border border-white/[0.1] bg-[#25221F] px-2 py-0.5 text-xs text-white/62">
-                        Default open
-                      </span>
+                    {report.shopifySoldOutSnippets.length > 0 && (
+                      <div className="mt-4 space-y-2">
+                        {report.shopifySoldOutSnippets.map((snippet, idx) => (
+                          <pre
+                            key={idx}
+                            className="code-scroll overflow-x-auto rounded-xl border border-[#FF6B2C]/20 bg-[#101013] px-3.5 py-2.5 font-code text-[12px] text-[#FF9B6E]"
+                          >
+                            {snippet}
+                          </pre>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-white/[0.12] bg-[#1D1B19] p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-medium text-white">
-                <FileWarning className="h-4 w-4 text-[#E09F3E]" />
-                PDF-trapped documents
               </div>
-              <span className="font-code text-xs text-white/55 tabular-nums">
-                {report.pdfTraps.length}
-              </span>
-            </div>
-            {report.pdfTraps.length === 0 ? (
-              <p className="mt-2.5 text-xs text-white/52">
-                No linked PDF documents detected on this page.
-              </p>
-            ) : (
-              <ul className="mt-3 space-y-2">
-                {report.pdfTraps.map((trap, idx) => (
-                  <li
-                    key={idx}
-                    className="rounded-md border border-white/[0.07] bg-[#25221F] px-3 py-2 text-xs"
-                  >
-                    <div className="flex items-center gap-1.5 font-medium text-white">
-                      <FileText className="h-3.5 w-3.5 shrink-0 text-[#E09F3E]" />
-                      <span className="truncate">{trap.label}</span>
-                    </div>
-                    <div className="mt-1 truncate font-code text-[11px] text-white/48">
-                      {trap.url}
-                    </div>
-                  </li>
-                ))}
-              </ul>
             )}
-          </div>
 
-          <div className="rounded-lg border border-white/[0.12] bg-[#1D1B19] p-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-white">
-              <Code2 className="h-4 w-4 text-[#5CD19F]" />
-              JSON-LD schema types
-            </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {report.schemaTypesFound.length > 0 ? (
-                report.schemaTypesFound.map((type) => (
-                  <span
-                    key={type}
-                    className="rounded border border-white/[0.1] bg-[#25221F] px-2.5 py-1 font-code text-xs text-white/85"
+            {/* Prioritized Findings List */}
+            <div className="space-y-3">
+              {report.findings.map((finding) => {
+                const style = severityStyles(finding.severity);
+                const expanded = expandedFindingIds.includes(finding.id);
+
+                return (
+                  <article
+                    key={finding.id}
+                    className="surface-card overflow-hidden rounded-2xl transition-colors hover:border-white/[0.13]"
                   >
-                    @type: {type}
-                  </span>
-                ))
-              ) : (
-                <span className="text-xs text-[#FF8B3D]">
-                  No application/ld+json blocks found on page.
-                </span>
-              )}
-            </div>
-          </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleFinding(finding.id)}
+                      className="flex w-full cursor-pointer items-start justify-between gap-4 p-5 text-left"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ${style.badge}`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
+                            {style.label}
+                          </span>
+                          <h4 className="text-[15px] font-semibold text-white">{finding.title}</h4>
+                        </div>
+                        <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
+                          {finding.summary}
+                        </p>
+                      </div>
 
-          {report.liveAiPricingCheck && (
-            <div className="rounded-lg border border-[#4B55E8]/45 bg-[#191B2D] p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#A8B0FF]">
-                <Sparkles className="h-4 w-4" />
-                Live AI pricing verification
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-white/80">
-                {report.liveAiPricingCheck.quotedSummary}
-              </p>
+                      <ChevronDown
+                        className={`mt-1 h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ${
+                          expanded ? "rotate-180 text-zinc-200" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {expanded && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                          className="overflow-hidden"
+                        >
+                          <div className="space-y-4 border-t border-white/[0.07] bg-[#121216] px-5 py-4">
+                            <div>
+                              <div className="text-[12px] font-medium text-zinc-500">
+                                HTML evidence
+                              </div>
+                              <div className="mt-1.5 rounded-xl border border-white/[0.06] bg-[#0D0D10] px-3.5 py-2.5 font-code text-[12px] text-zinc-200">
+                                {finding.evidence}
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                              <div>
+                                <div className="text-[12px] font-medium text-zinc-400">
+                                  Why it matters
+                                </div>
+                                <p className="mt-1 text-[13px] leading-relaxed text-zinc-300">
+                                  {finding.revenueImpact}
+                                </p>
+                              </div>
+                              <div>
+                                <div className="text-[12px] font-medium text-emerald-300">
+                                  How to fix
+                                </div>
+                                <p className="mt-1 text-[13px] leading-relaxed text-zinc-200">
+                                  {finding.fixSummary}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </article>
+                );
+              })}
             </div>
-          )}
-        </div>
-      </div>
+
+            {report.liveAiPricingCheck && (
+              <div className="rounded-2xl border border-sky-400/25 bg-sky-400/[0.06] p-5">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-sky-300">
+                  <Sparkles className="h-4 w-4" />
+                  Live AI pricing check
+                </div>
+                <p className="mt-2 text-[14px] leading-relaxed text-zinc-200">
+                  {report.liveAiPricingCheck.quotedSummary}
+                </p>
+              </div>
+            )}
+
+            {/* Clear Next Step CTA */}
+            {onOpenFixKit && (
+              <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 sm:px-6">
+                <div>
+                  <h4 className="text-[15px] font-semibold text-white">
+                    Ready to fix these issues?
+                  </h4>
+                  <p className="mt-0.5 text-[13px] text-zinc-400">
+                    Open the generated 5-file fix kit tailored specifically for {report.domain}.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenFixKit}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#F4F4F5] px-4 py-2.5 text-[13px] font-semibold text-[#0C0C0E] transition-colors hover:bg-white active:scale-[0.985]"
+                >
+                  Open fix kit
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {activeTab === "diff" && (
+          <motion.div
+            key="tab-diff"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            className="surface-card overflow-hidden rounded-2xl"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-[#131317] px-6 py-4">
+              <div>
+                <h3 className="text-[15px] font-semibold text-white">
+                  What shoppers see vs. what AI bots read
+                </h3>
+                <p className="mt-0.5 text-[13px] text-zinc-400">
+                  Compare full JavaScript rendering against raw non-JS HTML side by side.
+                </p>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-zinc-300">
+                <input
+                  type="checkbox"
+                  checked={highlightSoldOut}
+                  onChange={(e) => setHighlightSoldOut(e.target.checked)}
+                  className="h-4 w-4 rounded border-white/20 accent-[#FF6B2C]"
+                />
+                Highlight problem tokens
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 divide-y divide-white/[0.07] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+              <div className="flex flex-col">
+                <div className="flex items-center justify-between border-b border-white/[0.07] bg-emerald-500/[0.06] px-5 py-3 text-[13px] font-medium text-emerald-300">
+                  <span className="inline-flex items-center gap-2">
+                    <Eye className="h-4 w-4" />
+                    Browser view (with JS)
+                  </span>
+                  <span className="font-code text-[12px] tabular-nums">
+                    {report.humanWordCount.toLocaleString()} words
+                  </span>
+                </div>
+                <pre className="code-scroll h-[440px] overflow-y-auto whitespace-pre-wrap break-words bg-[#111114] p-5 font-code text-[12.5px] leading-[1.7] text-zinc-200">
+                  {report.renderedMarkdownPreview || "(Rendered content empty)"}
+                </pre>
+              </div>
+
+              <div className="flex flex-col">
+                <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#FF6B2C]/[0.07] px-5 py-3 text-[13px] font-medium text-[#FF9B6E]">
+                  <span className="inline-flex items-center gap-2">
+                    <Bot className="h-4 w-4" />
+                    AI bot view (raw HTML)
+                  </span>
+                  <span className="font-code text-[12px] tabular-nums">
+                    {report.rawBotWordCount.toLocaleString()} words (-{report.contentLossPercent}%)
+                  </span>
+                </div>
+                <pre className="code-scroll h-[440px] overflow-y-auto whitespace-pre-wrap break-words bg-[#141215] p-5 font-code text-[12.5px] leading-[1.7] text-zinc-300">
+                  {renderRawBotPreview()}
+                </pre>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === "bots" && (
+          <motion.div
+            key="tab-bots"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            className="grid grid-cols-1 gap-5 lg:grid-cols-12"
+          >
+            {/* robots.txt Bot Matrix */}
+            <div className="surface-card overflow-hidden rounded-2xl lg:col-span-7">
+              <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#131317] px-5 py-4">
+                <div className="flex items-center gap-2 text-[15px] font-semibold text-white">
+                  <ShieldCheck className="h-4 w-4 text-[#FF8F5C]" />
+                  AI crawler access (robots.txt)
+                </div>
+                <span className="text-[12px] text-zinc-400">
+                  {report.robotsTxtFound ? "robots.txt found" : "No robots.txt"}
+                </span>
+              </div>
+              <div className="divide-y divide-white/[0.06]">
+                {report.robotsRules.map((rule) => (
+                  <div
+                    key={rule.bot}
+                    className="flex items-center justify-between gap-3 px-5 py-3.5 text-[13px]"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-code font-medium text-white">{rule.bot}</span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                            rule.purpose === "live_search"
+                              ? "bg-sky-400/12 text-sky-300"
+                              : "bg-white/[0.06] text-zinc-400"
+                          }`}
+                        >
+                          {rule.purpose === "live_search" ? "Live search" : "Training"}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 truncate text-[12px] text-zinc-500">{rule.owner}</div>
+                    </div>
+
+                    <div className="shrink-0">
+                      {rule.status === "blocked" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6B2C]/14 px-2.5 py-1 text-[12px] font-medium text-[#FF9B6E]">
+                          <XCircle className="h-3.5 w-3.5" />
+                          Blocked
+                        </span>
+                      ) : rule.status === "allowed" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-1 text-[12px] font-medium text-emerald-300">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Allowed
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-white/[0.06] px-2.5 py-1 text-[12px] text-zinc-300">
+                          Open by default
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Column: /llms.txt, JSON-LD, PDFs */}
+            <div className="space-y-5 lg:col-span-5">
+              <div className="surface-card rounded-2xl p-5">
+                <div className="flex items-center justify-between">
+                  <span className="font-code text-[14px] font-medium text-white">/llms.txt</span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
+                      report.llmsTxtFound
+                        ? "bg-emerald-500/12 text-emerald-300"
+                        : "bg-[#FF6B2C]/14 text-[#FF9B6E]"
+                    }`}
+                  >
+                    {report.llmsTxtFound ? "Found" : "Missing"}
+                  </span>
+                </div>
+                <p className="mt-2 text-[13px] leading-relaxed text-zinc-400">
+                  {report.llmsTxtFound
+                    ? "Your domain publishes an /llms.txt summary that AI tools can read directly."
+                    : "No /llms.txt file found. A tailored file is ready in your Fix kit tab."}
+                </p>
+              </div>
+
+              <div className="surface-card rounded-2xl p-5">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-white">
+                  <Code2 className="h-4 w-4 text-emerald-400" />
+                  Structured data (JSON-LD)
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {report.schemaTypesFound.length > 0 ? (
+                    report.schemaTypesFound.map((type) => (
+                      <span
+                        key={type}
+                        className="rounded-lg border border-white/[0.08] bg-[#101013] px-2.5 py-1 font-code text-[12px] text-zinc-200"
+                      >
+                        {type}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-[13px] text-[#FF9B6E]">
+                      No structured JSON-LD blocks detected on this page.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="surface-card rounded-2xl p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[14px] font-semibold text-white">
+                    <FileWarning className="h-4 w-4 text-amber-400" />
+                    Linked PDF documents
+                  </div>
+                  <span className="font-code text-[12px] text-zinc-400 tabular-nums">
+                    {report.pdfTraps.length}
+                  </span>
+                </div>
+                {report.pdfTraps.length === 0 ? (
+                  <p className="mt-2 text-[13px] text-zinc-400">
+                    No PDF-only documents detected on this page.
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-2">
+                    {report.pdfTraps.map((trap, idx) => (
+                      <li
+                        key={idx}
+                        className="rounded-xl border border-white/[0.07] bg-[#101013] px-3.5 py-2.5 text-[13px]"
+                      >
+                        <div className="flex items-center gap-2 font-medium text-white">
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                          <span className="truncate">{trap.label}</span>
+                        </div>
+                        <div className="mt-1 truncate font-code text-[11px] text-zinc-500">
+                          {trap.url}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.section>
   );
 }
