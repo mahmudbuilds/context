@@ -95,10 +95,10 @@ export function PricingSection({
           return (
             <motion.div
               key={plan.tier}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0.92, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.48, delay: index * 0.07, ease: EASE_OUT_EXPO }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.44, delay: index * 0.06, ease: EASE_OUT_EXPO }}
               className={`relative flex flex-col justify-between rounded-2xl p-7 transition-all duration-200 ${
                 isFeatured
                   ? "surface-ink shadow-[0_24px_56px_rgba(17,17,17,0.18)]"

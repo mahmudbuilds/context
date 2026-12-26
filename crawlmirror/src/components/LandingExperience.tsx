@@ -772,9 +772,9 @@ export function LandingExperience() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#161616] px-5 py-2.5 font-code text-[12px] text-[#A39E98]">
-                <span>{currentCode.filename}</span>
-                <span className="text-[#78736F]">nordicbrew.example.com</span>
+              <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-[#161616] px-5 py-2.5 font-code text-[12px] text-[#A39E98]">
+                <span className="min-w-0 truncate">{currentCode.filename}</span>
+                <span className="shrink-0 text-[#78736F]">nordicbrew.example.com</span>
               </div>
 
               <AnimatePresence mode="wait">

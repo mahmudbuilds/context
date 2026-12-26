@@ -195,7 +195,7 @@ export default function AgencyStudioPage() {
                 PDF footer call-to-action
               </label>
               <textarea
-                rows={3}
+                rows={4}
                 value={brand.agencyFooterCta}
                 onChange={(e) => updateBrand({ ...brand, agencyFooterCta: e.target.value })}
                 className="mt-1.5 w-full rounded-xl border border-[#E2E2DF] bg-[#F9F9F8] px-3.5 py-2.5 text-[13px] leading-relaxed text-[#111111] focus:border-[#0055FF] focus:bg-[#FFFFFF] focus:outline-none"
