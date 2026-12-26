@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist_Mono, Inter, Newsreader } from "next/font/google";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { getServerAuthToken } from "@/lib/auth-server";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const jetBrainsMono = JetBrains_Mono({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -34,9 +39,9 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${jetBrainsMono.variable} dark`}
+      className={`${inter.variable} ${newsreader.variable} ${geistMono.variable} light`}
     >
-      <body className="min-h-screen bg-[#0C0C0E] text-[#F5F5F7] antialiased selection:bg-[#FF6B2C]/25 selection:text-white">
+      <body className="min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-[#0055FF]/14 selection:text-[#111111]">
         <ConvexClientProvider initialToken={initialToken}>
           {children}
         </ConvexClientProvider>

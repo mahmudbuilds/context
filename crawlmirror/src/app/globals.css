@@ -1,24 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0c0c0e;
-  --bg-subtle: #111114;
-  --bg-surface: #16161a;
-  --bg-elevated: #1d1d22;
-  --bg-well: #101013;
+  /* Light editorial & operational surfaces (Notion Tatami + SpaceX/xAI paper + Ambi stone) */
+  --bg-canvas: #ffffff;
+  --bg-warm: #f9f9f8;
+  --bg-stone: #f6f5f4;
+  --bg-bone: #f2efe9;
+  --bg-paper: #f4f5f6;
+  --bg-surface: #ffffff;
+  --bg-ink: #111111;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  /* Structural hairlines */
+  --border-subtle: rgba(17, 17, 17, 0.08);
+  --border-base: #e2e2df;
+  --border-grid: #e0e1e2;
+  --border-strong: #c9c7c2;
 
-  --ink-primary: #f5f5f7;
-  --ink-secondary: #a1a1aa;
-  --ink-muted: #82828e;
+  /* Typographic ink scale */
+  --ink-primary: #111111;
+  --ink-secondary: #57534e;
+  --ink-muted: #78736f;
+  --ink-faint: #a39e98;
 
-  --accent: #ff6b2c;
-  --accent-hover: #ff7e47;
-  --pass: #34d399;
-  --warn: #fbbf24;
-  --info: #60a5fa;
+  /* Restrained signal accents */
+  --accent-cobalt: #0055ff;
+  --accent-cobalt-hover: #0044cc;
+  --accent-signal: #e5391d;
+  --accent-signal-soft: #fff2ef;
+  --pass: #14832b;
+  --pass-soft: #eefaf1;
+  --warn: #b45309;
+  --warn-soft: #fef7ea;
+
+  /* Motion curves */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-draw: cubic-bezier(0.83, 0, 0.17, 1);
+
+  /* Notion-style multi-layered ambient shadows */
+  --shadow-ambient-100:
+    0px 0.7px 1.462px 0px rgba(0, 0, 0, 0.025),
+    0px 3px 9px 0px rgba(0, 0, 0, 0.045);
+  --shadow-ambient-200:
+    0px 0.175px 1.041px rgba(0, 0, 0, 0.02),
+    0px 0.8px 2.925px rgba(0, 0, 0, 0.03),
+    0px 2.025px 7.847px rgba(0, 0, 0, 0.045),
+    0px 4px 18px rgba(0, 0, 0, 0.065);
+  --shadow-ambient-300:
+    0px 1px 2px rgba(0, 0, 0, 0.025),
+    0px 4px 10px rgba(0, 0, 0, 0.035),
+    0px 14px 32px rgba(0, 0, 0, 0.055),
+    0px 32px 72px rgba(0, 0, 0, 0.065);
 }
 
 @theme inline {
@@ -26,6 +58,7 @@
   --color-foreground: var(--ink-primary);
   --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -33,14 +66,14 @@ html {
   scroll-behavior: smooth;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-feature-settings: "lnum" 1, "cv02" 1, "cv03" 1, "cv04" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -60,22 +93,26 @@ p {
 
 input,
 textarea {
-  caret-color: var(--accent);
+  caret-color: var(--accent-cobalt);
 }
 
 :focus-visible {
-  outline: 2px solid rgba(255, 107, 44, 0.78);
+  outline: 2px solid var(--accent-cobalt);
   outline-offset: 2px;
 }
 
 ::selection {
-  background-color: rgba(255, 107, 44, 0.28);
-  color: #ffffff;
+  background-color: rgba(0, 85, 255, 0.14);
+  color: #111111;
 }
 
 .font-display {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   text-wrap: balance;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
 }
 
 .font-code {
@@ -86,20 +123,34 @@ textarea {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* Flat architectural card — border defines elevation cleanly */
 .surface-card {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-base);
 }
 
+/* Elevated showcase card — Notion-style multi-stop ambient shadow without heavy borders */
 .surface-elevated {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 18px 48px rgba(0, 0, 0, 0.34);
+    0 0 0 1px rgba(17, 17, 17, 0.065),
+    var(--shadow-ambient-200);
 }
 
+.surface-showcase {
+  background-color: var(--bg-surface);
+  box-shadow:
+    0 0 0 1px rgba(17, 17, 17, 0.075),
+    var(--shadow-ambient-300);
+}
+
+/* High-contrast jet panel inspired by spacexsi.com */
+.surface-ink {
+  background-color: var(--bg-ink);
+  color: #ffffff;
+}
+
+/* Custom light scrollbars */
 .code-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -110,17 +161,50 @@ textarea {
 }
 
 .code-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(17, 17, 17, 0.15);
   border-radius: 999px;
 }
 
 .code-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: rgba(17, 17, 17, 0.28);
+}
+
+/* Custom dark scrollbars for high-contrast code editors */
+.code-scroll-dark::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.code-scroll-dark::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-scroll-dark::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.code-scroll-dark::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.animate-dash-flow {
+  animation: dash-flow 1.8s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-dash-flow {
+    animation: none;
   }
 }
 
@@ -128,7 +212,7 @@ textarea {
   html,
   body {
     background: #ffffff !important;
-    color: #111010 !important;
+    color: #111111 !important;
   }
 
   .no-print {
@@ -144,7 +228,7 @@ textarea {
     padding: 0 !important;
     max-width: 100% !important;
     background: #ffffff !important;
-    color: #111010 !important;
+    color: #111111 !important;
   }
 
   @page {
