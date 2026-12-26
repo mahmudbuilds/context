@@ -77,58 +77,99 @@ export function PricingSection({
   return (
     <section id="pricing" className={`scroll-mt-24 ${compact ? "py-2" : "py-4"}`}>
       <div className={compact ? "max-w-xl" : "mx-auto max-w-2xl text-center"}>
-        <h2 className="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
-          Simple one-time passes.
+        <h2 className="text-[32px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#111111] sm:text-[42px]">
+          Simple one-time{" "}
+          <span className="font-editorial font-normal italic">passes.</span>
         </h2>
-        <p className="mt-3 text-[16px] leading-relaxed text-zinc-400">
+        <p className="mt-3.5 text-[16px] leading-[1.6] text-[#57534E]">
           Run unlimited free checks anytime. Pay once only when you want to unlock code exports
           and branded client reports.
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-3">
         {PLANS.map((plan, index) => {
           const isLoading = loadingTier === plan.tier;
+          const isFeatured = Boolean(plan.featured);
+
           return (
             <motion.div
               key={plan.tier}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, delay: index * 0.06, ease: EASE_OUT_EXPO }}
-              className={`flex flex-col justify-between rounded-2xl p-7 transition-all duration-200 ${
-                plan.featured
-                  ? "border border-[#FF6B2C]/45 bg-[#19171B] shadow-[inset_0_1px_0_rgba(255,107,44,0.18),0_20px_50px_rgba(0,0,0,0.38)]"
-                  : "surface-card hover:border-white/[0.15]"
+              transition={{ duration: 0.48, delay: index * 0.07, ease: EASE_OUT_EXPO }}
+              className={`relative flex flex-col justify-between rounded-2xl p-7 transition-all duration-200 ${
+                isFeatured
+                  ? "surface-ink shadow-[0_24px_56px_rgba(17,17,17,0.18)]"
+                  : "surface-card hover:border-[#C9C7C2]"
               }`}
             >
+              {isFeatured && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-7 h-[2px] w-10 bg-[#0055FF]"
+                />
+              )}
+
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-white">
+                  <h3
+                    className={`text-[17px] font-semibold tracking-[-0.015em] ${
+                      isFeatured ? "text-white" : "text-[#111111]"
+                    }`}
+                  >
                     {plan.name}
                   </h3>
                   {plan.badge && (
-                    <span className="rounded-full bg-[#FF6B2C]/15 px-2.5 py-0.5 text-[12px] font-medium text-[#FF8F5C] ring-1 ring-[#FF6B2C]/30">
+                    <span className="rounded-full bg-white/[0.12] px-2.5 py-0.5 font-code text-[11px] font-medium text-white">
                       {plan.badge}
                     </span>
                   )}
                 </div>
 
-                <div className="mt-5 flex items-baseline gap-2">
-                  <span className="tabular-nums text-[42px] font-semibold leading-none tracking-[-0.03em] text-white">
+                <div className="mt-5 flex items-baseline gap-2.5">
+                  <span
+                    className={`tabular-nums text-[44px] font-semibold leading-none tracking-[-0.035em] ${
+                      isFeatured ? "text-white" : "text-[#111111]"
+                    }`}
+                  >
                     {plan.price}
                   </span>
-                  <span className="text-[13px] text-zinc-400">{plan.cadence}</span>
+                  <span
+                    className={`font-code text-[12px] ${
+                      isFeatured ? "text-[#A39E98]" : "text-[#78736F]"
+                    }`}
+                  >
+                    {plan.cadence}
+                  </span>
                 </div>
 
-                <p className="mt-3.5 text-[14px] leading-relaxed text-zinc-400">
+                <p
+                  className={`mt-4 text-[14px] leading-[1.6] ${
+                    isFeatured ? "text-[#D6D3CE]" : "text-[#57534E]"
+                  }`}
+                >
                   {plan.description}
                 </p>
 
-                <ul className="mt-6 space-y-3 border-t border-white/[0.07] pt-6">
+                <ul
+                  className={`mt-6 space-y-3 border-t pt-6 ${
+                    isFeatured ? "border-white/[0.12]" : "border-[#EBEAE7]"
+                  }`}
+                >
                   {plan.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-[14px] text-zinc-200">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <li
+                      key={feat}
+                      className={`flex items-start gap-2.5 text-[14px] leading-[1.45] ${
+                        isFeatured ? "text-[#F2F1EE]" : "text-[#292524]"
+                      }`}
+                    >
+                      <Check
+                        className={`mt-0.5 h-4 w-4 shrink-0 ${
+                          isFeatured ? "text-[#4ADE80]" : "text-[#14832B]"
+                        }`}
+                      />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -139,10 +180,10 @@ export function PricingSection({
                 type="button"
                 onClick={() => onSelectTier(plan.tier)}
                 disabled={loadingTier !== null}
-                className={`mt-8 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold transition-all duration-150 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60 ${
-                  plan.featured
-                    ? "bg-[#FF6B2C] text-[#0C0C0E] hover:bg-[#FF7E47]"
-                    : "bg-[#F4F4F5] text-[#0C0C0E] hover:bg-white"
+                className={`mt-8 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-[14px] font-medium transition-all duration-150 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60 ${
+                  isFeatured
+                    ? "bg-white text-[#111111] hover:bg-[#F2EFE9]"
+                    : "bg-[#111111] text-white hover:bg-[#292524]"
                 }`}
               >
                 {isLoading ? "Opening checkout..." : `Get ${plan.name}`}
