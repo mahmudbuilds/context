@@ -1,32 +1,14 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Newsreader } from "next/font/google";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/jetbrains-mono";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { getServerAuthToken } from "@/lib/auth-server";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "CrawlMirror — See Your Website the Way AI Search Sees It",
+  title: "CrawlMirror — AI Search Crawler Inspector & Fix Kits",
   description:
-    "Check what ChatGPT, Perplexity, and Claude read from your raw HTML, catch hidden Shopify 'Sold out' tags, and get ready-to-paste fixes in seconds.",
+    "See what ChatGPT, Perplexity, and Claude read from your raw HTML, catch hidden Shopify 'Sold out' markup, and download ready-to-paste fixes.",
 };
 
 export default async function RootLayout({
@@ -37,11 +19,8 @@ export default async function RootLayout({
   const initialToken = await getServerAuthToken();
 
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${newsreader.variable} ${geistMono.variable} light`}
-    >
-      <body className="min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-[#0055FF]/14 selection:text-[#111111]">
+    <html lang="en" className="light">
+      <body className="min-h-screen bg-[#FAFAFB] text-[#0F172A] antialiased selection:bg-[#2563EB]/15 selection:text-[#0F172A]">
         <ConvexClientProvider initialToken={initialToken}>
           {children}
         </ConvexClientProvider>

@@ -32,7 +32,7 @@ const UNLOCKED_STORAGE_KEY = "crawlmirror_unlocked_slugs_v1";
 const DEFAULT_BRAND: AgencyBrandSettings = {
   agencyName: "Northstar Search Labs",
   agencyLogoUrl: "",
-  agencyAccentColor: "#0055FF",
+  agencyAccentColor: "#2563EB",
   agencyFooterCta:
     "Reply to this teardown to book a 15-minute implementation sprint — we deploy all Liquid, robots.txt, /llms.txt, and JSON-LD patches in 48 hours.",
   byoContextDevKey: "",
@@ -281,15 +281,15 @@ export function DashboardWorkspace() {
   const sectionMeta: Record<DashboardSection, { title: string; subtitle: string }> = {
     scanner: {
       title: "Site audit",
-      subtitle: "Compare what shoppers see against what AI search bots read",
+      subtitle: "Compare rendered browser output against raw AI crawler HTML",
     },
     patches: {
       title: "Fix kit",
-      subtitle: `Ready-to-paste remediation files for ${activeReport.domain}`,
+      subtitle: `Generated remediation files for ${activeReport.domain}`,
     },
     pricing: {
       title: "Passes",
-      subtitle: "One-time unlock passes with no recurring subscription",
+      subtitle: "One-time unlock passes with zero recurring fees",
     },
   };
 
@@ -313,268 +313,231 @@ export function DashboardWorkspace() {
           <button
             type="button"
             onClick={() => setShowWhiteLabelModal(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E2DF] bg-[#FFFFFF] px-3.5 py-1.5 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#F6F5F4] active:scale-[0.98]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[13px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
           >
-            <Printer className="h-3.5 w-3.5 text-[#57534E]" />
+            <Printer className="h-3.5 w-3.5 text-[#475569]" />
             Client PDF
           </button>
         ) : (
           <Link
             href="/agency"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E2DF] bg-[#FFFFFF] px-3.5 py-1.5 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#F6F5F4]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[13px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
           >
-            <Building2 className="h-3.5 w-3.5 text-[#57534E]" />
+            <Building2 className="h-3.5 w-3.5 text-[#475569]" />
             Batch scan
           </Link>
         )
       }
     >
-      <AnimatePresence mode="wait">
-        {activeSection === "scanner" && (
-          <motion.div
-            key="view-scanner"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className="space-y-6"
-          >
-            {/* Light Operational URL Check Bar */}
-            <section className="no-print surface-elevated rounded-2xl p-4 sm:p-5">
-              <form onSubmit={handleSubmit} className="space-y-3.5">
-                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                  <div className="relative flex flex-1 items-center">
-                    <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#78736F]" />
-                    <input
-                      type="text"
-                      value={urlInput}
-                      onChange={(e) => setUrlInput(e.target.value)}
-                      placeholder="Paste any website or Shopify product URL (e.g. context.dev)"
-                      aria-label="Website URL to audit"
-                      className="w-full rounded-xl border border-[#E2E2DF] bg-[#F9F9F8] py-2.5 pl-10 pr-3.5 text-[14px] text-[#111111] placeholder:text-[#8E8983] transition-colors focus:border-[#0055FF] focus:bg-[#FFFFFF] focus:outline-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={scanning}
-                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111111] px-5 py-2.5 text-[14px] font-medium text-white transition-all duration-150 hover:bg-[#292524] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-65"
-                  >
-                    {scanning ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Checking...
-                      </>
-                    ) : (
-                      "Run check"
-                    )}
-                  </button>
+      {activeSection === "scanner" && (
+        <div className="space-y-5">
+          {/* Operational URL Command Bar */}
+          <section className="no-print panel-elevated rounded-xl p-4">
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="relative flex flex-1 items-center">
+                  <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#64748B]" />
+                  <input
+                    type="text"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    placeholder="Paste any website or Shopify product URL (e.g. context.dev)"
+                    aria-label="Website URL to audit"
+                    className="w-full rounded-lg border border-[#CBD5E1] bg-[#FAFAFB] py-2.5 pl-10 pr-3.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[#78736F]">Examples:</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveReport(SAMPLE_SHOPIFY_DAWN_REPORT);
-                        setIsSampleView(true);
-                        setScanError(null);
-                      }}
-                      className="cursor-pointer rounded-full bg-[#F6F5F4] px-3 py-1 font-medium text-[#292524] transition-colors hover:bg-[#EAE8E4]"
-                    >
-                      Shopify store
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveReport(SAMPLE_SAAS_PRICING_REPORT);
-                        setIsSampleView(true);
-                        setScanError(null);
-                      }}
-                      className="cursor-pointer rounded-full bg-[#F6F5F4] px-3 py-1 font-medium text-[#292524] transition-colors hover:bg-[#EAE8E4]"
-                    >
-                      SaaS pricing
-                    </button>
-                    <button
-                      type="button"
-                      disabled={scanning}
-                      onClick={() => {
-                        setUrlInput("https://www.context.dev");
-                        void runLiveScan("https://www.context.dev");
-                      }}
-                      className="cursor-pointer rounded-full bg-[#EEF4FF] px-3 py-1 font-medium text-[#0055FF] transition-colors hover:bg-[#DCE8FF] disabled:opacity-50"
-                    >
-                      Scan context.dev live
-                    </button>
-                  </div>
+                <button
+                  type="submit"
+                  disabled={scanning}
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-65"
+                >
+                  {scanning ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Checking...
+                    </>
+                  ) : (
+                    "Run check"
+                  )}
+                </button>
+              </div>
 
+              <div className="flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[#64748B]">Samples:</span>
                   <button
                     type="button"
-                    onClick={() => setShowKeyInput((v) => !v)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[#57534E] transition-colors hover:text-[#111111]"
+                    onClick={() => {
+                      setActiveReport(SAMPLE_SHOPIFY_DAWN_REPORT);
+                      setIsSampleView(true);
+                      setScanError(null);
+                    }}
+                    className="cursor-pointer rounded-md border border-[#E2E8F0] bg-[#FAFAFB] px-2.5 py-1 font-medium text-[#334155] transition-colors hover:border-[#CBD5E1] hover:bg-[#F2F4F7]"
                   >
-                    <SlidersHorizontal className="h-3.5 w-3.5" />
-                    {showKeyInput ? "Hide options" : "API options"}
+                    Shopify store
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveReport(SAMPLE_SAAS_PRICING_REPORT);
+                      setIsSampleView(true);
+                      setScanError(null);
+                    }}
+                    className="cursor-pointer rounded-md border border-[#E2E8F0] bg-[#FAFAFB] px-2.5 py-1 font-medium text-[#334155] transition-colors hover:border-[#CBD5E1] hover:bg-[#F2F4F7]"
+                  >
+                    SaaS pricing
+                  </button>
+                  <button
+                    type="button"
+                    disabled={scanning}
+                    onClick={() => {
+                      setUrlInput("https://www.context.dev");
+                      void runLiveScan("https://www.context.dev");
+                    }}
+                    className="cursor-pointer rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-1 font-medium text-[#1D4ED8] transition-colors hover:bg-[#DBEAFE] disabled:opacity-50"
+                  >
+                    Scan context.dev live
                   </button>
                 </div>
 
-                <AnimatePresence initial={false}>
-                  {showKeyInput && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                      className="overflow-hidden"
-                    >
-                      <div className="flex flex-col gap-3 rounded-xl border border-[#E5E4E1] bg-[#F9F9F8] p-3.5 sm:flex-row sm:items-center">
-                        <input
-                          type="password"
-                          value={byoKey}
-                          onChange={(e) => {
-                            setByoKey(e.target.value);
-                            handleBrandUpdate({ ...agencyBrand, byoContextDevKey: e.target.value });
-                          }}
-                          placeholder="Optional Context.dev API key (for deep mode & brand lookup)"
-                          className="flex-1 rounded-lg border border-[#E2E2DF] bg-[#FFFFFF] px-3 py-2 font-code text-[12px] text-[#111111] placeholder:text-[#8E8983] focus:border-[#0055FF] focus:outline-none"
-                        />
-                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#292524]">
-                          <input
-                            type="checkbox"
-                            checked={deepMode}
-                            onChange={(e) => setDeepMode(e.target.checked)}
-                            className="h-4 w-4 rounded accent-[#0055FF]"
-                          />
-                          Live AI pricing check
-                        </label>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </form>
-
-              <AnimatePresence>
-                {scanError && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#F5C5BC] bg-[#FFF2EF] px-4 py-3 text-[13px] text-[#B91C1C]"
-                  >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E5391D]" />
-                    <span>{scanError}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <AnimatePresence>
-                {statusBanner && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#BFE6C8] bg-[#EEFAF1] px-4 py-3 text-[13px] text-[#14832B]"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#14832B]" />
-                    <span>{statusBanner}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </section>
-
-            {isSampleView && (
-              <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E2DF] bg-[#FFFFFF] px-4 py-3 text-[13px] text-[#57534E]">
-                <span>
-                  <strong className="font-semibold text-[#111111]">Example report:</strong>{" "}
-                  {activeReport.platform === "shopify"
-                    ? 'Shopify store with a hidden "Sold out" HTML leak'
-                    : "Client-rendered SaaS pricing page"}
-                  . Paste any URL above to check your own site.
-                </span>
-                <Link
-                  href="/agency"
-                  className="font-medium text-[#0055FF] transition-colors hover:text-[#0044CC]"
+                <button
+                  type="button"
+                  onClick={() => setShowKeyInput((v) => !v)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[#475569] transition-colors hover:text-[#0F172A]"
                 >
-                  Batch scan 10 URLs &rarr;
-                </Link>
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  {showKeyInput ? "Hide options" : "API options"}
+                </button>
+              </div>
+
+              <AnimatePresence initial={false}>
+                {showKeyInput && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                    className="overflow-hidden"
+                  >
+                    <div className="flex flex-col gap-3 rounded-lg border border-[#E2E8F0] bg-[#FAFAFB] p-3 sm:flex-row sm:items-center">
+                      <input
+                        type="password"
+                        value={byoKey}
+                        onChange={(e) => {
+                          setByoKey(e.target.value);
+                          handleBrandUpdate({ ...agencyBrand, byoContextDevKey: e.target.value });
+                        }}
+                        placeholder="Optional Context.dev API key (for deep mode & brand lookup)"
+                        className="flex-1 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 font-code text-[12px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none"
+                      />
+                      <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#334155]">
+                        <input
+                          type="checkbox"
+                          checked={deepMode}
+                          onChange={(e) => setDeepMode(e.target.checked)}
+                          className="h-4 w-4 rounded accent-[#2563EB]"
+                        />
+                        Live AI pricing check
+                      </label>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </form>
+
+            {scanError && (
+              <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] text-[#B91C1C]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
+                <span>{scanError}</span>
               </div>
             )}
 
-            <ScanResultDashboard
-              report={activeReport}
-              onOpenWhiteLabel={() => setShowWhiteLabelModal(true)}
-              onOpenFixKit={() => handleSectionSelect("patches")}
-            />
-          </motion.div>
-        )}
+            {statusBanner && (
+              <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-2.5 text-[13px] text-[#047857]">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+                <span>{statusBanner}</span>
+              </div>
+            )}
+          </section>
 
-        {activeSection === "patches" && (
-          <motion.div
-            key="view-patches"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className="space-y-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => handleSectionSelect("scanner")}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#57534E] transition-colors hover:text-[#111111]"
+          {isSampleView && (
+            <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] text-[#475569]">
+              <span>
+                <strong className="font-semibold text-[#0F172A]">Sample audit:</strong>{" "}
+                {activeReport.platform === "shopify"
+                  ? 'Shopify store with a hidden "Sold out" HTML leak'
+                  : "Client-rendered SaaS pricing page"}
+                . Paste any URL above to inspect your own site.
+              </span>
+              <Link
+                href="/agency"
+                className="font-semibold text-[#2563EB] transition-colors hover:text-[#1D4ED8]"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to {activeReport.domain} audit
-              </button>
-
-              {statusBanner && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEFAF1] px-3 py-1 text-[12px] font-medium text-[#14832B]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {statusBanner}
-                </span>
-              )}
+                Batch scan 10 URLs
+              </Link>
             </div>
+          )}
 
-            <PatchKitPanel
-              report={activeReport}
-              isUnlocked={isCurrentUnlocked}
-              onUnlockClick={() => void handleCheckout("founder_79")}
-              onDemoUnlock={() => {
-                persistUnlocked(activeReport.shareSlug);
-                setStatusBanner(`Demo unlock active for ${activeReport.domain}.`);
-              }}
-              checkoutLoading={loadingTier !== null}
-            />
-          </motion.div>
-        )}
+          <ScanResultDashboard
+            report={activeReport}
+            onOpenWhiteLabel={() => setShowWhiteLabelModal(true)}
+            onOpenFixKit={() => handleSectionSelect("patches")}
+          />
+        </div>
+      )}
 
-        {activeSection === "pricing" && (
-          <motion.div
-            key="view-pricing"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className="space-y-5"
-          >
+      {activeSection === "patches" && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => handleSectionSelect("scanner")}
-              className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#57534E] transition-colors hover:text-[#111111]"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#475569] transition-colors hover:text-[#0F172A]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to site audit
+              Back to {activeReport.domain} audit
             </button>
 
-            <PricingSection
-              compact
-              onSelectTier={(tier) => void handleCheckout(tier)}
-              loadingTier={loadingTier}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+            {statusBanner && (
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ECFDF5] px-3 py-1 text-[12px] font-medium text-[#047857] ring-1 ring-[#A7F3D0]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {statusBanner}
+              </span>
+            )}
+          </div>
+
+          <PatchKitPanel
+            report={activeReport}
+            isUnlocked={isCurrentUnlocked}
+            onUnlockClick={() => void handleCheckout("founder_79")}
+            onDemoUnlock={() => {
+              persistUnlocked(activeReport.shareSlug);
+              setStatusBanner(`Demo unlock active for ${activeReport.domain}.`);
+            }}
+            checkoutLoading={loadingTier !== null}
+          />
+        </div>
+      )}
+
+      {activeSection === "pricing" && (
+        <div className="space-y-5">
+          <button
+            type="button"
+            onClick={() => handleSectionSelect("scanner")}
+            className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#475569] transition-colors hover:text-[#0F172A]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to site audit
+          </button>
+
+          <PricingSection
+            compact
+            onSelectTier={(tier) => void handleCheckout(tier)}
+            loadingTier={loadingTier}
+          />
+        </div>
+      )}
 
       <AnimatePresence>
         {showWhiteLabelModal && (
