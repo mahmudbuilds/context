@@ -26,38 +26,38 @@ type ReportTab = "summary" | "diff" | "bots";
 
 function scoreInfo(score: number): { color: string; bar: string; label: string } {
   if (score >= 80) {
-    return { color: "text-emerald-300", bar: "bg-emerald-400", label: "Healthy" };
+    return { color: "text-[#14832B]", bar: "bg-[#14832B]", label: "Healthy" };
   }
   if (score >= 55) {
-    return { color: "text-amber-300", bar: "bg-amber-400", label: "Fair" };
+    return { color: "text-[#B45309]", bar: "bg-[#D97706]", label: "Fair" };
   }
-  return { color: "text-[#FF8F5C]", bar: "bg-[#FF6B2C]", label: "Needs attention" };
+  return { color: "text-[#E5391D]", bar: "bg-[#E5391D]", label: "Needs attention" };
 }
 
 function severityStyles(severity: AuditFinding["severity"]) {
   switch (severity) {
     case "critical":
       return {
-        badge: "bg-[#FF6B2C]/14 text-[#FF9B6E] ring-1 ring-[#FF6B2C]/28",
-        dot: "bg-[#FF6B2C]",
+        badge: "bg-[#FFF2EF] text-[#B91C1C] ring-1 ring-[#F5C5BC]",
+        dot: "bg-[#E5391D]",
         label: "Critical",
       };
     case "high":
       return {
-        badge: "bg-amber-400/12 text-amber-300 ring-1 ring-amber-400/25",
-        dot: "bg-amber-400",
+        badge: "bg-[#FEF7EA] text-[#9A4A06] ring-1 ring-[#F3D8A8]",
+        dot: "bg-[#D97706]",
         label: "High",
       };
     case "medium":
       return {
-        badge: "bg-sky-400/12 text-sky-300 ring-1 ring-sky-400/25",
-        dot: "bg-sky-400",
+        badge: "bg-[#EEF4FF] text-[#0055FF] ring-1 ring-[#C9DCFF]",
+        dot: "bg-[#0055FF]",
         label: "Medium",
       };
     case "pass":
       return {
-        badge: "bg-emerald-500/12 text-emerald-300 ring-1 ring-emerald-500/25",
-        dot: "bg-emerald-400",
+        badge: "bg-[#EEFAF1] text-[#14832B] ring-1 ring-[#BFE6C8]",
+        dot: "bg-[#14832B]",
         label: "Passed",
       };
   }
@@ -122,7 +122,7 @@ export function ScanResultDashboard({
         return (
           <mark
             key={idx}
-            className="rounded bg-[#FF6B2C]/22 px-1 py-0.5 font-medium text-[#FF9B6E]"
+            className="rounded bg-[#FFE4DE] px-1 py-0.5 font-medium text-[#991B1B]"
           >
             {segment}
           </mark>
@@ -153,31 +153,38 @@ export function ScanResultDashboard({
   return (
     <motion.section
       key={report.id}
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
+      transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
       className="space-y-6"
     >
       {/* Top Report Overview Card */}
-      <div className="surface-card overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] px-5 py-5 sm:px-6">
+      <div className="surface-elevated relative overflow-hidden rounded-2xl">
+        <span
+          aria-hidden="true"
+          className={`absolute top-0 left-0 h-[2px] w-10 ${
+            report.shopifySoldOutLeak || criticalCount > 0 ? "bg-[#E5391D]" : "bg-[#0055FF]"
+          }`}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E4E1] px-5 py-5 sm:px-6">
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-[12px]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-0.5 font-medium text-zinc-200">
-                <Globe className="h-3 w-3 text-[#FF8F5C]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F5F4] px-2.5 py-0.5 font-medium text-[#292524]">
+                <Globe className="h-3 w-3 text-[#0055FF]" />
                 {platformLabel(report.platform)}
               </span>
               {report.shopifySoldOutLeak && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6B2C]/14 px-2.5 py-0.5 font-medium text-[#FF9B6E] ring-1 ring-[#FF6B2C]/28">
-                  <ShieldAlert className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF2EF] px-2.5 py-0.5 font-medium text-[#B91C1C] ring-1 ring-[#F5C5BC]">
+                  <ShieldAlert className="h-3 w-3 text-[#E5391D]" />
                   Hidden &ldquo;Sold out&rdquo; tag found
                 </span>
               )}
             </div>
-            <h2 className="break-words text-xl font-semibold tracking-[-0.025em] text-white sm:text-2xl">
+            <h2 className="break-words text-xl font-semibold tracking-[-0.025em] text-[#111111] sm:text-2xl">
               {report.domain}
             </h2>
-            <p className="block max-w-full truncate font-code text-[12px] text-zinc-500">
+            <p className="block max-w-full truncate font-code text-[12px] text-[#78736F]">
               {report.targetUrl}
             </p>
           </div>
@@ -186,16 +193,16 @@ export function ScanResultDashboard({
             <button
               type="button"
               onClick={onOpenWhiteLabel}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/[0.11] bg-[#1C1C22] px-3.5 py-2 text-[13px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white active:scale-[0.98]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E2DF] bg-[#FFFFFF] px-4 py-2 text-[13px] font-medium text-[#111111] transition-colors hover:bg-[#F6F5F4] active:scale-[0.98]"
             >
-              <Printer className="h-3.5 w-3.5 text-zinc-400" />
+              <Printer className="h-3.5 w-3.5 text-[#57534E]" />
               Client PDF
             </button>
             {onOpenFixKit && (
               <button
                 type="button"
                 onClick={onOpenFixKit}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FF6B2C] px-4 py-2 text-[13px] font-semibold text-[#0C0C0E] transition-all hover:bg-[#FF7E47] active:scale-[0.98]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white transition-all hover:bg-[#292524] active:scale-[0.98]"
               >
                 Get fix kit
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -204,68 +211,68 @@ export function ScanResultDashboard({
           </div>
         </div>
 
-        {/* 3 Clear, Human-Readable Metrics */}
-        <div className="grid grid-cols-1 divide-y divide-white/[0.07] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {/* 3 Swiss-Grid Telemetry Metrics */}
+        <div className="grid grid-cols-1 divide-y divide-[#E5E4E1] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="p-6">
-            <div className="flex items-center justify-between text-[13px] text-zinc-400">
+            <div className="flex items-center justify-between text-[13px] text-[#57534E]">
               <span>AI readability</span>
               <span className={`font-medium ${score.color}`}>{score.label}</span>
             </div>
             <div className="mt-2.5 flex items-baseline gap-1.5">
               <span
-                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.03em] ${score.color}`}
+                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.035em] ${score.color}`}
               >
                 {report.aiReadabilityScore}
               </span>
-              <span className="font-code text-[13px] text-zinc-500">/100</span>
+              <span className="font-code text-[13px] text-[#8E8983]">/100</span>
             </div>
-            <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+            <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#F2EFE9]">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${report.aiReadabilityScore}%` }}
-                transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+                transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
                 className={`h-full rounded-full ${score.bar}`}
               />
             </div>
           </div>
 
           <div className="p-6">
-            <div className="text-[13px] text-zinc-400">Hidden from AI bots</div>
+            <div className="text-[13px] text-[#57534E]">Hidden from AI bots</div>
             <div className="mt-2.5 flex items-baseline gap-2">
               <span
-                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.03em] ${
+                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.035em] ${
                   report.contentLossPercent >= 35
-                    ? "text-[#FF8F5C]"
+                    ? "text-[#E5391D]"
                     : report.contentLossPercent >= 15
-                      ? "text-amber-300"
-                      : "text-emerald-300"
+                      ? "text-[#B45309]"
+                      : "text-[#14832B]"
                 }`}
               >
                 {report.contentLossPercent}%
               </span>
-              <span className="text-[13px] text-zinc-500">of page text</span>
+              <span className="text-[13px] text-[#78736F]">of page text</span>
             </div>
-            <p className="mt-3 text-[13px] text-zinc-400 tabular-nums">
+            <p className="mt-3 text-[13px] text-[#57534E] tabular-nums">
               {report.rawBotWordCount.toLocaleString()} of{" "}
               {report.humanWordCount.toLocaleString()} words visible without JS
             </p>
           </div>
 
           <div className="p-6">
-            <div className="text-[13px] text-zinc-400">Issues to fix</div>
+            <div className="text-[13px] text-[#57534E]">Issues to fix</div>
             <div className="mt-2.5 flex items-baseline gap-2">
               <span
-                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.03em] ${
-                  criticalCount > 0 ? "text-[#FF8F5C]" : "text-emerald-300"
+                className={`tabular-nums text-[38px] font-semibold leading-none tracking-[-0.035em] ${
+                  criticalCount > 0 ? "text-[#E5391D]" : "text-[#14832B]"
                 }`}
               >
                 {nonPassCount}
               </span>
-              <span className="text-[13px] text-zinc-500">
+              <span className="text-[13px] text-[#78736F]">
                 {criticalCount > 0 ? `${criticalCount} critical` : "critical"}
               </span>
             </div>
-            <p className="mt-3 text-[13px] text-zinc-400">
+            <p className="mt-3 text-[13px] text-[#57534E]">
               {blockedLiveBots > 0
                 ? `${blockedLiveBots} live AI search bot${blockedLiveBots > 1 ? "s" : ""} blocked`
                 : report.llmsTxtFound
@@ -281,7 +288,7 @@ export function ScanResultDashboard({
         <div
           role="tablist"
           aria-label="Audit report views"
-          className="inline-flex min-w-max rounded-xl border border-white/[0.08] bg-[#131317] p-1"
+          className="inline-flex min-w-max rounded-full border border-[#E2E2DF] bg-[#EAEAE7]/75 p-1"
         >
           {subTabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -292,22 +299,22 @@ export function ScanResultDashboard({
                 type="button"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-[13px] font-medium transition-colors ${
-                  active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
+                className={`relative flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+                  active ? "text-[#111111]" : "text-[#57534E] hover:text-[#111111]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="report-subtab-pill"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-lg bg-[#222229]"
+                    className="absolute inset-0 rounded-full bg-[#FFFFFF] shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
                 {tab.count && (
                   <span
                     className={`relative z-10 font-code text-[11px] ${
-                      active ? "text-zinc-300" : "text-zinc-500"
+                      active ? "text-[#0055FF]" : "text-[#78736F]"
                     }`}
                   >
                     {tab.count}
@@ -327,23 +334,23 @@ export function ScanResultDashboard({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
             className="space-y-5"
           >
-            {/* Shopify Sold-Out Callout (if detected) */}
+            {/* Shopify Sold-Out Callout */}
             {report.shopifySoldOutLeak && (
-              <div className="rounded-2xl border border-[#FF6B2C]/30 bg-[#FF6B2C]/[0.07] p-5 sm:p-6">
+              <div className="rounded-2xl border border-[#F5C5BC] bg-[#FFF2EF] p-5 sm:p-6">
                 <div className="flex items-start gap-3.5">
-                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF6B2C] text-[#0C0C0E]">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E5391D] text-white">
                     <AlertTriangle className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-[16px] font-semibold text-white">
+                    <h3 className="text-[16px] font-semibold text-[#111111]">
                       Your store tells AI bots this item is &ldquo;Sold out&rdquo;
                     </h3>
-                    <p className="mt-1.5 text-[14px] leading-relaxed text-zinc-300">
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-[#44403C]">
                       Shoppers see the product as <strong>In Stock</strong>, but your theme prints
-                      hidden <code className="font-code text-[#FF9B6E]">Sold out</code> HTML that
+                      hidden <code className="font-code text-[#B91C1C]">Sold out</code> HTML that
                       non-JS shopping bots read literally.
                     </p>
 
@@ -352,7 +359,7 @@ export function ScanResultDashboard({
                         {report.shopifySoldOutSnippets.map((snippet, idx) => (
                           <pre
                             key={idx}
-                            className="code-scroll overflow-x-auto rounded-xl border border-[#FF6B2C]/20 bg-[#101013] px-3.5 py-2.5 font-code text-[12px] text-[#FF9B6E]"
+                            className="code-scroll overflow-x-auto rounded-xl border border-[#F5C5BC] bg-[#FFFFFF] px-3.5 py-2.5 font-code text-[12px] text-[#991B1B]"
                           >
                             {snippet}
                           </pre>
@@ -373,7 +380,7 @@ export function ScanResultDashboard({
                 return (
                   <article
                     key={finding.id}
-                    className="surface-card overflow-hidden rounded-2xl transition-colors hover:border-white/[0.13]"
+                    className="surface-card overflow-hidden rounded-2xl transition-colors hover:border-[#C9C7C2]"
                   >
                     <button
                       type="button"
@@ -388,16 +395,18 @@ export function ScanResultDashboard({
                             <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
                             {style.label}
                           </span>
-                          <h4 className="text-[15px] font-semibold text-white">{finding.title}</h4>
+                          <h4 className="text-[15px] font-semibold text-[#111111]">
+                            {finding.title}
+                          </h4>
                         </div>
-                        <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
+                        <p className="mt-2 text-[14px] leading-[1.6] text-[#57534E]">
                           {finding.summary}
                         </p>
                       </div>
 
                       <ChevronDown
-                        className={`mt-1 h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ${
-                          expanded ? "rotate-180 text-zinc-200" : ""
+                        className={`mt-1 h-4 w-4 shrink-0 text-[#78736F] transition-transform duration-200 ${
+                          expanded ? "rotate-180 text-[#111111]" : ""
                         }`}
                       />
                     </button>
@@ -408,33 +417,33 @@ export function ScanResultDashboard({
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                          transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                           className="overflow-hidden"
                         >
-                          <div className="space-y-4 border-t border-white/[0.07] bg-[#121216] px-5 py-4">
+                          <div className="space-y-4 border-t border-[#E5E4E1] bg-[#F9F9F8] px-5 py-4">
                             <div>
-                              <div className="text-[12px] font-medium text-zinc-500">
+                              <div className="font-code text-[11px] uppercase tracking-[0.04em] text-[#78736F]">
                                 HTML evidence
                               </div>
-                              <div className="mt-1.5 rounded-xl border border-white/[0.06] bg-[#0D0D10] px-3.5 py-2.5 font-code text-[12px] text-zinc-200">
+                              <div className="mt-1.5 rounded-xl border border-[#E5E4E1] bg-[#FFFFFF] px-3.5 py-2.5 font-code text-[12px] text-[#111111]">
                                 {finding.evidence}
                               </div>
                             </div>
 
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                               <div>
-                                <div className="text-[12px] font-medium text-zinc-400">
+                                <div className="text-[12px] font-medium text-[#57534E]">
                                   Why it matters
                                 </div>
-                                <p className="mt-1 text-[13px] leading-relaxed text-zinc-300">
+                                <p className="mt-1 text-[13px] leading-[1.6] text-[#292524]">
                                   {finding.revenueImpact}
                                 </p>
                               </div>
                               <div>
-                                <div className="text-[12px] font-medium text-emerald-300">
+                                <div className="text-[12px] font-medium text-[#14832B]">
                                   How to fix
                                 </div>
-                                <p className="mt-1 text-[13px] leading-relaxed text-zinc-200">
+                                <p className="mt-1 text-[13px] leading-[1.6] text-[#111111]">
                                   {finding.fixSummary}
                                 </p>
                               </div>
@@ -449,12 +458,12 @@ export function ScanResultDashboard({
             </div>
 
             {report.liveAiPricingCheck && (
-              <div className="rounded-2xl border border-sky-400/25 bg-sky-400/[0.06] p-5">
-                <div className="flex items-center gap-2 text-[14px] font-semibold text-sky-300">
+              <div className="rounded-2xl border border-[#C9DCFF] bg-[#EEF4FF] p-5">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0055FF]">
                   <Sparkles className="h-4 w-4" />
                   Live AI pricing check
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-zinc-200">
+                <p className="mt-2 text-[14px] leading-relaxed text-[#1E293B]">
                   {report.liveAiPricingCheck.quotedSummary}
                 </p>
               </div>
@@ -464,17 +473,17 @@ export function ScanResultDashboard({
             {onOpenFixKit && (
               <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 sm:px-6">
                 <div>
-                  <h4 className="text-[15px] font-semibold text-white">
+                  <h4 className="text-[15px] font-semibold text-[#111111]">
                     Ready to fix these issues?
                   </h4>
-                  <p className="mt-0.5 text-[13px] text-zinc-400">
+                  <p className="mt-0.5 text-[13px] text-[#57534E]">
                     Open the generated 5-file fix kit tailored specifically for {report.domain}.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={onOpenFixKit}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#F4F4F5] px-4 py-2.5 text-[13px] font-semibold text-[#0C0C0E] transition-colors hover:bg-white active:scale-[0.985]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#292524] active:scale-[0.985]"
                 >
                   Open fix kit
                   <ArrowRight className="h-4 w-4" />
@@ -490,32 +499,32 @@ export function ScanResultDashboard({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-            className="surface-card overflow-hidden rounded-2xl"
+            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+            className="surface-elevated overflow-hidden rounded-2xl"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-[#131317] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E4E1] bg-[#F9F9F8] px-6 py-4">
               <div>
-                <h3 className="text-[15px] font-semibold text-white">
+                <h3 className="text-[15px] font-semibold text-[#111111]">
                   What shoppers see vs. what AI bots read
                 </h3>
-                <p className="mt-0.5 text-[13px] text-zinc-400">
+                <p className="mt-0.5 text-[13px] text-[#57534E]">
                   Compare full JavaScript rendering against raw non-JS HTML side by side.
                 </p>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-zinc-300">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#292524]">
                 <input
                   type="checkbox"
                   checked={highlightSoldOut}
                   onChange={(e) => setHighlightSoldOut(e.target.checked)}
-                  className="h-4 w-4 rounded border-white/20 accent-[#FF6B2C]"
+                  className="h-4 w-4 rounded border-[#C9C7C2] accent-[#0055FF]"
                 />
                 Highlight problem tokens
               </label>
             </div>
 
-            <div className="grid grid-cols-1 divide-y divide-white/[0.07] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div className="grid grid-cols-1 divide-y divide-[#E5E4E1] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
               <div className="flex flex-col">
-                <div className="flex items-center justify-between border-b border-white/[0.07] bg-emerald-500/[0.06] px-5 py-3 text-[13px] font-medium text-emerald-300">
+                <div className="flex items-center justify-between border-b border-[#E5E4E1] bg-[#EEFAF1] px-5 py-3 text-[13px] font-medium text-[#14832B]">
                   <span className="inline-flex items-center gap-2">
                     <Eye className="h-4 w-4" />
                     Browser view (with JS)
@@ -524,13 +533,13 @@ export function ScanResultDashboard({
                     {report.humanWordCount.toLocaleString()} words
                   </span>
                 </div>
-                <pre className="code-scroll h-[440px] overflow-y-auto whitespace-pre-wrap break-words bg-[#111114] p-5 font-code text-[12.5px] leading-[1.7] text-zinc-200">
+                <pre className="code-scroll h-[440px] overflow-y-auto whitespace-pre-wrap break-words bg-[#FFFFFF] p-5 font-code text-[12.5px] leading-[1.7] text-[#111111]">
                   {report.renderedMarkdownPreview || "(Rendered content empty)"}
                 </pre>
               </div>
 
               <div className="flex flex-col">
-                <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#FF6B2C]/[0.07] px-5 py-3 text-[13px] font-medium text-[#FF9B6E]">
+                <div className="flex items-center justify-between border-b border-[#E5E4E1] bg-[#FFF2EF] px-5 py-3 text-[13px] font-medium text-[#B91C1C]">
                   <span className="inline-flex items-center gap-2">
                     <Bot className="h-4 w-4" />
                     AI bot view (raw HTML)
@@ -539,7 +548,7 @@ export function ScanResultDashboard({
                     {report.rawBotWordCount.toLocaleString()} words (-{report.contentLossPercent}%)
                   </span>
                 </div>
-                <pre className="code-scroll h-[440px] overflow-y-auto whitespace-pre-wrap break-words bg-[#141215] p-5 font-code text-[12.5px] leading-[1.7] text-zinc-300">
+                <pre className="code-scroll h-[440px] overflow-y-auto whitespace-pre-wrap break-words bg-[#FAF9F7] p-5 font-code text-[12.5px] leading-[1.7] text-[#292524]">
                   {renderRawBotPreview()}
                 </pre>
               </div>
@@ -553,21 +562,21 @@ export function ScanResultDashboard({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
             className="grid grid-cols-1 gap-5 lg:grid-cols-12"
           >
             {/* robots.txt Bot Matrix */}
-            <div className="surface-card overflow-hidden rounded-2xl lg:col-span-7">
-              <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#131317] px-5 py-4">
-                <div className="flex items-center gap-2 text-[15px] font-semibold text-white">
-                  <ShieldCheck className="h-4 w-4 text-[#FF8F5C]" />
+            <div className="surface-elevated overflow-hidden rounded-2xl lg:col-span-7">
+              <div className="flex items-center justify-between border-b border-[#E5E4E1] bg-[#F9F9F8] px-5 py-4">
+                <div className="flex items-center gap-2 text-[15px] font-semibold text-[#111111]">
+                  <ShieldCheck className="h-4 w-4 text-[#0055FF]" />
                   AI crawler access (robots.txt)
                 </div>
-                <span className="text-[12px] text-zinc-400">
+                <span className="font-code text-[12px] text-[#78736F]">
                   {report.robotsTxtFound ? "robots.txt found" : "No robots.txt"}
                 </span>
               </div>
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-[#EBEAE7] bg-[#FFFFFF]">
                 {report.robotsRules.map((rule) => (
                   <div
                     key={rule.bot}
@@ -575,33 +584,33 @@ export function ScanResultDashboard({
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-code font-medium text-white">{rule.bot}</span>
+                        <span className="font-code font-medium text-[#111111]">{rule.bot}</span>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                             rule.purpose === "live_search"
-                              ? "bg-sky-400/12 text-sky-300"
-                              : "bg-white/[0.06] text-zinc-400"
+                              ? "bg-[#EEF4FF] text-[#0055FF]"
+                              : "bg-[#F6F5F4] text-[#57534E]"
                           }`}
                         >
                           {rule.purpose === "live_search" ? "Live search" : "Training"}
                         </span>
                       </div>
-                      <div className="mt-0.5 truncate text-[12px] text-zinc-500">{rule.owner}</div>
+                      <div className="mt-0.5 truncate text-[12px] text-[#78736F]">{rule.owner}</div>
                     </div>
 
                     <div className="shrink-0">
                       {rule.status === "blocked" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6B2C]/14 px-2.5 py-1 text-[12px] font-medium text-[#FF9B6E]">
-                          <XCircle className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF2EF] px-2.5 py-1 text-[12px] font-medium text-[#B91C1C]">
+                          <XCircle className="h-3.5 w-3.5 text-[#E5391D]" />
                           Blocked
                         </span>
                       ) : rule.status === "allowed" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-1 text-[12px] font-medium text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EEFAF1] px-2.5 py-1 text-[12px] font-medium text-[#14832B]">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Allowed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-white/[0.06] px-2.5 py-1 text-[12px] text-zinc-300">
+                        <span className="inline-flex items-center rounded-full bg-[#F6F5F4] px-2.5 py-1 text-[12px] font-medium text-[#57534E]">
                           Open by default
                         </span>
                       )}
@@ -615,18 +624,18 @@ export function ScanResultDashboard({
             <div className="space-y-5 lg:col-span-5">
               <div className="surface-card rounded-2xl p-5">
                 <div className="flex items-center justify-between">
-                  <span className="font-code text-[14px] font-medium text-white">/llms.txt</span>
+                  <span className="font-code text-[14px] font-medium text-[#111111]">/llms.txt</span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
                       report.llmsTxtFound
-                        ? "bg-emerald-500/12 text-emerald-300"
-                        : "bg-[#FF6B2C]/14 text-[#FF9B6E]"
+                        ? "bg-[#EEFAF1] text-[#14832B]"
+                        : "bg-[#FFF2EF] text-[#B91C1C]"
                     }`}
                   >
                     {report.llmsTxtFound ? "Found" : "Missing"}
                   </span>
                 </div>
-                <p className="mt-2 text-[13px] leading-relaxed text-zinc-400">
+                <p className="mt-2 text-[13px] leading-[1.6] text-[#57534E]">
                   {report.llmsTxtFound
                     ? "Your domain publishes an /llms.txt summary that AI tools can read directly."
                     : "No /llms.txt file found. A tailored file is ready in your Fix kit tab."}
@@ -634,8 +643,8 @@ export function ScanResultDashboard({
               </div>
 
               <div className="surface-card rounded-2xl p-5">
-                <div className="flex items-center gap-2 text-[14px] font-semibold text-white">
-                  <Code2 className="h-4 w-4 text-emerald-400" />
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-[#111111]">
+                  <Code2 className="h-4 w-4 text-[#14832B]" />
                   Structured data (JSON-LD)
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -643,13 +652,13 @@ export function ScanResultDashboard({
                     report.schemaTypesFound.map((type) => (
                       <span
                         key={type}
-                        className="rounded-lg border border-white/[0.08] bg-[#101013] px-2.5 py-1 font-code text-[12px] text-zinc-200"
+                        className="rounded-lg border border-[#E5E4E1] bg-[#F9F9F8] px-2.5 py-1 font-code text-[12px] text-[#111111]"
                       >
                         {type}
                       </span>
                     ))
                   ) : (
-                    <span className="text-[13px] text-[#FF9B6E]">
+                    <span className="text-[13px] text-[#B91C1C]">
                       No structured JSON-LD blocks detected on this page.
                     </span>
                   )}
@@ -658,16 +667,16 @@ export function ScanResultDashboard({
 
               <div className="surface-card rounded-2xl p-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-[14px] font-semibold text-white">
-                    <FileWarning className="h-4 w-4 text-amber-400" />
+                  <div className="flex items-center gap-2 text-[14px] font-semibold text-[#111111]">
+                    <FileWarning className="h-4 w-4 text-[#D97706]" />
                     Linked PDF documents
                   </div>
-                  <span className="font-code text-[12px] text-zinc-400 tabular-nums">
+                  <span className="font-code text-[12px] text-[#78736F] tabular-nums">
                     {report.pdfTraps.length}
                   </span>
                 </div>
                 {report.pdfTraps.length === 0 ? (
-                  <p className="mt-2 text-[13px] text-zinc-400">
+                  <p className="mt-2 text-[13px] text-[#57534E]">
                     No PDF-only documents detected on this page.
                   </p>
                 ) : (
@@ -675,13 +684,13 @@ export function ScanResultDashboard({
                     {report.pdfTraps.map((trap, idx) => (
                       <li
                         key={idx}
-                        className="rounded-xl border border-white/[0.07] bg-[#101013] px-3.5 py-2.5 text-[13px]"
+                        className="rounded-xl border border-[#E5E4E1] bg-[#F9F9F8] px-3.5 py-2.5 text-[13px]"
                       >
-                        <div className="flex items-center gap-2 font-medium text-white">
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                        <div className="flex items-center gap-2 font-medium text-[#111111]">
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
                           <span className="truncate">{trap.label}</span>
                         </div>
-                        <div className="mt-1 truncate font-code text-[11px] text-zinc-500">
+                        <div className="mt-1 truncate font-code text-[11px] text-[#78736F]">
                           {trap.url}
                         </div>
                       </li>
