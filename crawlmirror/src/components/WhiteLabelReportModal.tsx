@@ -33,31 +33,31 @@ export function WhiteLabelReportModal({
     onUpdateBrand(next);
   };
 
-  const accent = localBrand.agencyAccentColor || "#FF6B2C";
+  const accent = localBrand.agencyAccentColor || "#0055FF";
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md sm:p-8"
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#111111]/45 p-4 backdrop-blur-sm sm:p-8"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <motion.div
-        initial={{ opacity: 0, y: 16, scale: 0.985 }}
+        initial={{ opacity: 0, y: 14, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 10, scale: 0.985 }}
-        transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
-        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-white/[0.11] bg-[#131317] shadow-[0_32px_90px_rgba(0,0,0,0.7)]"
+        exit={{ opacity: 0, y: 8, scale: 0.985 }}
+        transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E2E2DF] bg-[#F4F5F6] shadow-[0_32px_90px_rgba(17,17,17,0.28)]"
       >
         {/* Top Modal Controls */}
-        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-[#16161A] px-6 py-4">
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E4E1] bg-[#FFFFFF] px-6 py-4">
           <div>
-            <h3 className="text-[16px] font-semibold text-white">Client PDF preview</h3>
-            <p className="mt-0.5 text-[13px] text-zinc-400">
+            <h3 className="text-[16px] font-semibold text-[#111111]">Client PDF preview</h3>
+            <p className="mt-0.5 text-[13px] text-[#57534E]">
               Customize your agency details below, then print or save as PDF.
             </p>
           </div>
@@ -65,7 +65,7 @@ export function WhiteLabelReportModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FF6B2C] px-4 py-2 text-[13px] font-semibold text-[#0C0C0E] transition-colors hover:bg-[#FF7E47] active:scale-[0.98]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#292524] active:scale-[0.98]"
             >
               <Printer className="h-3.5 w-3.5" />
               Print or save PDF
@@ -73,7 +73,7 @@ export function WhiteLabelReportModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.11] bg-[#1C1C22] text-zinc-400 transition-colors hover:text-white"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E2DF] bg-[#FFFFFF] text-[#57534E] transition-colors hover:bg-[#F6F5F4] hover:text-[#111111]"
               aria-label="Close white-label preview"
             >
               <X className="h-4 w-4" />
@@ -82,36 +82,36 @@ export function WhiteLabelReportModal({
         </div>
 
         {/* Inline Brand Controls */}
-        <div className="no-print grid grid-cols-1 gap-4 border-b border-white/[0.07] bg-[#111114] px-6 py-4 sm:grid-cols-3">
+        <div className="no-print grid grid-cols-1 gap-4 border-b border-[#E5E4E1] bg-[#F9F9F8] px-6 py-4 sm:grid-cols-3">
           <div>
-            <label className="block text-[12px] font-medium text-zinc-400">Agency name</label>
+            <label className="block text-[12px] font-medium text-[#57534E]">Agency name</label>
             <input
               type="text"
               value={localBrand.agencyName}
               onChange={(e) => handleField("agencyName", e.target.value)}
               placeholder="Northstar Search Labs"
-              className="mt-1.5 w-full rounded-xl border border-white/[0.1] bg-[#16161A] px-3 py-2 text-[13px] text-white focus:border-[#FF6B2C]/60 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E2E2DF] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#111111] focus:border-[#0055FF] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-zinc-400">Accent color</label>
+            <label className="block text-[12px] font-medium text-[#57534E]">Accent color</label>
             <div className="mt-1.5 flex items-center gap-2">
               <input
                 type="color"
                 value={localBrand.agencyAccentColor}
                 onChange={(e) => handleField("agencyAccentColor", e.target.value)}
-                className="h-9 w-11 cursor-pointer rounded-lg border border-white/[0.1] bg-[#16161A] p-0.5"
+                className="h-9 w-11 cursor-pointer rounded-lg border border-[#E2E2DF] bg-[#FFFFFF] p-0.5"
               />
               <input
                 type="text"
                 value={localBrand.agencyAccentColor}
                 onChange={(e) => handleField("agencyAccentColor", e.target.value)}
-                className="w-full rounded-xl border border-white/[0.1] bg-[#16161A] px-3 py-2 font-code text-[12px] text-white focus:border-[#FF6B2C]/60 focus:outline-none"
+                className="w-full rounded-xl border border-[#E2E2DF] bg-[#FFFFFF] px-3 py-2 font-code text-[12px] text-[#111111] focus:border-[#0055FF] focus:outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-zinc-400">
+            <label className="block text-[12px] font-medium text-[#57534E]">
               Footer call-to-action
             </label>
             <input
@@ -119,14 +119,14 @@ export function WhiteLabelReportModal({
               value={localBrand.agencyFooterCta}
               onChange={(e) => handleField("agencyFooterCta", e.target.value)}
               placeholder="Book a 15-min implementation sprint"
-              className="mt-1.5 w-full rounded-xl border border-white/[0.1] bg-[#16161A] px-3 py-2 text-[13px] text-white focus:border-[#FF6B2C]/60 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E2E2DF] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#111111] focus:border-[#0055FF] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Printable Sheet */}
         <div className="p-6 sm:p-8">
-          <div className="print-only-sheet mx-auto rounded-xl border border-zinc-200 bg-white p-8 text-[#111114] shadow-xl">
+          <div className="print-only-sheet mx-auto rounded-xl border border-[#E2E2DF] bg-white p-8 text-[#111111] shadow-[0_8px_28px_rgba(0,0,0,0.06)]">
             <div
               className="flex flex-wrap items-start justify-between gap-4 border-b-2 pb-5"
               style={{ borderColor: accent }}

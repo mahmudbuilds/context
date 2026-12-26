@@ -32,7 +32,7 @@ const UNLOCKED_STORAGE_KEY = "crawlmirror_unlocked_slugs_v1";
 const DEFAULT_BRAND: AgencyBrandSettings = {
   agencyName: "Northstar Search Labs",
   agencyLogoUrl: "",
-  agencyAccentColor: "#FF6B2C",
+  agencyAccentColor: "#0055FF",
   agencyFooterCta:
     "Reply to this teardown to book a 15-minute implementation sprint — we deploy all Liquid, robots.txt, /llms.txt, and JSON-LD patches in 48 hours.",
   byoContextDevKey: "",
